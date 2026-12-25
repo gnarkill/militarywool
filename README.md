@@ -1,0 +1,44 @@
+# Quartermaster
+
+Open `index.html` in your browser. This is a plain HTML, CSS, and JavaScript website; no installation, build step, or server is required. VS Code Live Server also works.
+
+## Project structure
+
+- `index.html`: page structure, navigation containers, dialog, and links to the stylesheet and scripts.
+- `Quartermaster.html` and `js/legacy-entry.js`: compatibility redirect for old links; preserves the section hash.
+- `css/styles.css`: colors, typography, layouts, and responsive rules. The hero photo path is relative to this stylesheet (`../images/`).
+- `js/catalog.js`: photo paths and credits, original market references, and all 48 coat records across nine countries. Photo paths are relative to the HTML page (`images/`).
+- `js/app.js`: country navigation, filters, identification guides, saved coats, comparison, fit tools, and browser storage.
+- `images/`: 126 catalog photographs and the original hero photograph, with five larger photographs resized/recompressed for web delivery. A tiny dropdown arrow remains inline in the CSS.
+
+Load `catalog.js` before `app.js`, after the page markup, as shown in the HTML. These are ordinary scripts, so they work when opening the HTML directly from disk.
+
+## Editing the site
+
+To change the appearance, edit `css/styles.css`. To change coat descriptions or add entries, edit the `records` collection in `js/catalog.js`. To change interactions or country introductions, edit `js/app.js`.
+
+Each coat needs a unique numeric `coatId`. Keep existing IDs unchanged because bookmarks and guide comparisons refer to them. Include a country code (`us`, `uk`, `ca`, `de`, `su`, `au`, `fr`, `it`, or `jp`), photo keys, sorting year, and `materialCategory` (`shell` or `liner`). Add images to `images/` and their paths and source credits to `photos` in `catalog.js`.
+
+Price ranges use an en dash, such as `65–150`. Use `null` when no reliable USD range is established; those entries show “Check listings” and are excluded from numeric budget limits. New entries have `sources` and `marketNote` fields. The selection is curated, not exhaustive; dealer attributions and era groupings do not establish combat use.
+
+Country labels and introductions live in `countries`; visual guide comparisons live in `guidePairs`. The original U.S. guide and sources remain in `usGuide()` and `usSources()`.
+
+## Navigation and saved information
+
+Country tabs scope the catalog, ID guide, and sources. “All countries” combines the collection. Saved coats, comparison choices, fit measurements, units, and seller-message drafts are shared across countries and saved in this browser. They do not sync between devices. The fixed targets and field notes are presented as “Reference profile No. 01.” The original measurements remain visible as an anonymous reference case; relabeling does not remove them. The checker compares listings with that profile, not with a visitor’s body.
+
+Addresses such as `#uk/catalog`, `#all/guide`, and `#fr/sources` preserve the country and section. Sections are `catalog`, `guide`, `fit`, `saved`, `compare`, and `sources`. Legacy links such as `#fit` still work with the U.S. context.
+
+Browser storage is local to the origin. Switching from local files to a hosted site starts a separate storage area. File-URL storage behavior varies by browser, so the move from Quartermaster.html to index.html may also start a fresh area. Existing storage keys and coat IDs are unchanged. Saving failures display a notice.
+
+## Sharing and validation
+
+To share or deploy the site, include `index.html`, the optional `Quartermaster.html` compatibility entry, and all three folders (`css`, `js`, and `images`), preserving their relative locations. Sending only the HTML no longer includes the whole website. You can ZIP the project folder.
+
+The pre-launch checks cover JavaScript syntax, all country views and galleries in a simulated DOM, profile fit verdicts, unit conversion, local asset references, and the compatibility redirect. Live browser layout checks remain outstanding because browser access was unavailable in the editing session.
+
+The image folder is approximately 14.7 MB, reduced from 19.6 MB (about 25%). Five large JPEGs were resized to a maximum dimension of 1600 pixels and/or recompressed; smaller originals were retained where recompression would not save space. Source credits remain unchanged.
+
+## Before public launch
+
+
