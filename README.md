@@ -1,4 +1,6 @@
-# Quartermaster
+# Military Wool
+
+Domain: `militarywool.com` (purchased; hosting and DNS setup are separate).
 
 Open `index.html` in your browser. This is a plain HTML, CSS, and JavaScript website; no installation, build step, or server is required. VS Code Live Server also works.
 

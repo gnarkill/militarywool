@@ -582,7 +582,7 @@ function go(n, reset = false, updateHistory = true, moveFocus = true) {
   if (updateHistory && location.hash !== hash) history.pushState(null, '', hash);
   head();
   [catalog, guide, fit, catalog, compare, sources][page]();
-  document.title = names[page] + ' · ' + ([2, 3, 4].includes(page) ? 'All countries' : countries[country].name) + ' · Quartermaster';
+  document.title = names[page] + ' · ' + ([2, 3, 4].includes(page) ? 'All countries' : countries[country].name) + ' · Military Wool';
   if (moveFocus) main.focus({
     preventScroll: true
   });

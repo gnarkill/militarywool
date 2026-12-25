@@ -1,4 +1,4 @@
-// Photo paths are relative to Quartermaster.html. Source credits remain with each photo.
+// Photo paths are relative to index.html. Source credits remain with each photo.
 const photos = {
   "19_0": [
     "images/19_0.jpg",

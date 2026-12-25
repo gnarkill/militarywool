@@ -20,7 +20,7 @@ The Navy policy page could not be retrieved during this pass; the hero photo rem
 
 ## Deployment contents
 
-Publish `index.html`, `Quartermaster.html`, and the `css/`, `js/`, and `images/` folders. Keep internal documentation and temporary backups out of the deployment package. Choose the project root as the publishing directory, with no build command. No host or domain has been selected, so no canonical URL or sitemap has been added yet.
+Publish `index.html`, `Quartermaster.html`, and the `css/`, `js/`, and `images/` folders. Keep internal documentation and temporary backups out of the deployment package. Choose the project root as the publishing directory, with no build command. The purchased domain is `militarywool.com`. Hosting and DNS configuration remain pending; no canonical URL or sitemap has been added yet.
 
 ## Local recovery copy
 
