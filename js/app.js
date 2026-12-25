@@ -1,0 +1,601 @@
+const $ = s => document.querySelector(s),
+  main = $('main'),
+  dlg = $('dialog'),
+  names = ['Catalog', 'ID guide', 'Fit reference', 'Saved', 'Compare', 'Sources & price notes']
+const icons = {
+  book: 'M5 3h14v18l-7-5-7 5z',
+  compare: 'M9 4H3v16h6zM15 4h6v16h-6z',
+  search: 'M17 10a7 7 0 1 0-14 0 7 7 0 1 0 14 0M15 15l6 6',
+  check: 'M3 12l6 6L21 5',
+  fit: 'M2 15L15 2l7 7L9 22zM6 11l3 3m0-6 2 2m1-5 3 3'
+}
+const ico = n => '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="' + icons[n] + '"/></svg>',
+  link = (url, label) => '<a target="_blank" rel="noreferrer" href="' + url.replaceAll('"', '%22') +
+  '">' + label + '</a>',
+  img = (f, alt) => '<img loading="lazy" decoding="async" src="' + photos[f][0] + '" alt="' + alt + '">',
+  read = (key, def) => {
+    try {
+      return JSON.parse(localStorage.getItem('qm1' + key)) ?? def
+    } catch {
+      return def
+    }
+  },
+  save = (k, v) => {
+    try {
+      localStorage.setItem('qm1' + k, JSON.stringify(v));
+      return true
+    } catch {
+      const status = $('#storage-status');
+      status.hidden = false;
+      status.textContent =
+        'Changes work in this tab, but could not be saved in this browser. They may be lost when you reload.';
+      return false
+    }
+  }
+
+// Country is a catalog scope. Favorites, measurements and the comparison pair are global.
+const countries = {
+  all: {
+    name: 'All countries',
+    heading: 'Military Wool Outerwear',
+    note: 'A collector’s field guide to wool military outerwear, from World War II through the early Cold War.'
+  },
+  us: {
+    name: 'United States',
+    heading: 'U.S. Wool Outerwear',
+    note: 'A collector’s field guide to American military coats from World War II through the Vietnam era.'
+  },
+  uk: {
+    name: 'United Kingdom',
+    heading: 'British Wool Outerwear',
+    note: 'Army greatcoats, RAF blue-grey wool and Royal Navy duffles. Read the pattern and manufacturing date separately.'
+  },
+  ca: {
+    name: 'Canada',
+    heading: 'Canadian Wool Outerwear',
+    note: 'Wartime army and RCAF coats, alongside the postwar 49 pattern. Canadian labels distinguish familiar Commonwealth silhouettes.'
+  },
+  de: {
+    name: 'Germany',
+    heading: 'German Wool Outerwear',
+    note: 'Wartime Heer, West German Bundeswehr and East German NVA coats, identified as separate services and periods.'
+  },
+  su: {
+    name: 'Soviet Union',
+    heading: 'Soviet Wool Outerwear',
+    note: 'Wartime and 1969-pattern shinels. Factory marks, fastening details and surviving dates matter more than a seller’s model name.'
+  },
+  au: {
+    name: 'Australia',
+    heading: 'Australian Wool Outerwear',
+    note: 'AWAS, postwar army and National Service examples. Museum records help separate manufacturing dates from service histories.'
+  },
+  fr: {
+    name: 'France',
+    heading: 'French Wool Outerwear',
+    note: 'The wartime capote, postwar M47 and naval caban. Distinguish wool outerwear from cotton field jackets with similar names.'
+  },
+  it: {
+    name: 'Italy',
+    heading: 'Italian Wool Outerwear',
+    note: 'Wartime army officer tailoring and postwar Aeronautica coats. Read service marks and individual tailoring details together.'
+  },
+  jp: {
+    name: 'Japan',
+    heading: 'Japanese Wool Outerwear',
+    note: 'Type 98 and late-war Type 3 marked army coats. Compare the issue stamps, cloth and fastenings on each surviving example.'
+  }
+};
+let country = 'us';
+const escapeHTML = value => String(value).replace(/[&<>"']/g, c => ({
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+  "'": '&#39;'
+} [c]));
+const countryName = c => countries[c.country].name;
+const priceText = c => c.p ? '$' + c.p : 'Check listings';
+const serviceText = c => c.service || c.b;
+const scopedCoats = () => Object.values(coats).filter(c => country === 'all' || c.country === country);
+const catalogPool = () => page === 3 ? Object.values(coats).filter(c => saved.includes(c.i)) : scopedCoats();
+
+
+// Catalog IDs never change. New coats must receive a new, unused coatId.
+// Short aliases below keep the existing display templates compact.
+const coats = Object.fromEntries(records.map(c => [c.coatId, {
+  ...c,
+  countryName: countries[c.country].name,
+  i: c.coatId,
+  pics: c.photos.split(' '),
+  b: c.branch,
+  e: c.era,
+  d: c.dates,
+  t: c.title,
+  r: c.role,
+  m: c.material,
+  p: c.price,
+  s: c.style,
+  id: c.identification,
+  tip: c.datingNotes,
+  fit: c.fitNotes,
+  q: c.searchTerms,
+  low: c.price ? Number(c.price.split('–')[0]) : null,
+  high: c.price ? Number(c.price.split('–').at(-1)) : null,
+  searchText: (countries[c.country].name + ' ' + Object.values(c).join(' ')).toLowerCase()
+}]));
+
+function readCoatIds(key, limit = Infinity) {
+  const value = read(key, []);
+  return Array.isArray(value) ? [...new Set(value.filter(id => Number.isInteger(id) && Object
+    .hasOwn(coats, id)))].slice(0, limit) : [];
+}
+
+function readMeasurements() {
+  const value = read('fit', []);
+  return Array.from({
+      length: 5
+    }, (_, i) => Array.isArray(value) && Number.isFinite(value[i]) && value[i] > 0 ? value[i] :
+    null);
+}
+let saved = readCoatIds('saved'),
+  pair = readCoatIds('pair', 2),
+  page = 0,
+  F = {},
+  measurements = readMeasurements(),
+  unit = read('unit', 'in') === 'cm' ? 'cm' : 'in',
+  current = -1;
+let sellerNote = read('sellerNote', null);
+if (typeof sellerNote !== 'string') sellerNote = null;
+
+const listing = (c, sold = false) => link('https://www.ebay.com/sch/i.html?_nkw=' +
+  encodeURIComponent(c.q) + (sold ? '&LH_Sold=1&LH_Complete=1' : ''), sold ? 'Sold listings' :
+  'Search eBay').replace('<a ', '<a class="btn" ')
+
+function bookmark(i) {
+  return '<button title="' + (saved.includes(i) ? 'Remove from saved' : 'Save coat') +
+    '" aria-label="Save ' + coats[i].t + '" aria-pressed="' + saved.includes(i) +
+    '" class="bookmark ' + (saved.includes(i) ? 'saved' : '') + '" onclick="toggle(' + i + ')">' +
+    ico('book') + '</button>'
+}
+
+function toggle(i) {
+  saved = saved.includes(i) ? saved.filter(n => n !== i) : saved.concat(i);
+  save('saved', saved);
+  sync()
+}
+
+function choose(i) {
+  if (pair.includes(i)) pair = pair.filter(n => n !== i);
+  else if (pair.length < 2) pair.push(i);
+  else {
+    dlg.close();
+    go(4);
+    $('#replace').innerHTML = '<div class="panel">Choose a coat to replace with <b>' + coats[i].t +
+      '</b><div class="actions section">' + pair.map((j, k) => '<button onclick="pair[' + k + ']=' +
+        i + ';sync()">' + coats[j].t + '</button>').join('') +
+      '<button onclick="compare()">Cancel</button></div></div>';
+    return
+  }
+  sync()
+}
+
+function clearPair() {
+  pair = [];
+  sync()
+}
+
+function sync() {
+  save('pair', pair);
+  head();
+  if (page === 0 || page === 3) results();
+  if (page === 4) compare();
+  if (dlg.open) $('#tools').innerHTML = actions(coats[current])
+}
+
+function check(i) {
+  return '<button class="bare ' + (pair.includes(i) ? 'checked' : '') + '" aria-pressed="' + pair
+    .includes(i) + '" onclick="choose(' + i + ')">' + (pair.includes(i) ? ico('check') +
+      'Selected' : ico('compare') + 'Compare') + '</button>'
+}
+
+function select(key, label, values) {
+  return '<select aria-label="' + label + '" onchange="F.' + key +
+    '=this.value;results()"><option value="">' + label + '</option>' + values.map(x => '<option ' +
+      (F[key] === x ? 'selected' : '') + '>' + x + '</option>').join('') + '</select>'
+}
+
+function actions(c) {
+  return '<button onclick="toggle(' + c.i + ')">' + ico('book') + (saved.includes(c.i) ? 'Saved' :
+    'Save') + '</button>' + check(c.i) + '<button onclick="go(2)">Check fit</button>' + (pair
+    .length === 2 ? '<button class="primary" onclick="go(4)">Compare pair</button>' : '')
+}
+
+dlg.onclick = e => {
+  if (e.target === dlg) dlg.close()
+}
+
+function usGuide() {
+  main.innerHTML =
+    '<h2>Identification guide</h2><p class="section">Start with the silhouette, then check the label. Select a photo to inspect the garment.</p><div class="two">' + [
+      ['Count the buttons', 1, 8, 'Five pairs', 'Four pairs',
+        'Raise the collar before counting. Ten suggests an earlier Navy coat. Eight spans several postwar decades.'
+      ],
+      ['Check the hem', 5, 9, 'Reefer', 'Bridge coat',
+        'Gold buttons appear on both. The reefer finishes near the hip, while the bridge coat extends down the leg.'
+      ],
+      ['Read the insignia', 0, 2, 'Army roll collar', 'Marine green',
+        'Compare button faces and depot stamps. Indoor light can make olive drab look like Marine green.'
+      ],
+      ['Look under the belt', 6, 24, 'Wool gabardine', 'Wool liner',
+        'Check the shell and liner tags separately. A green belted coat may have cotton outside and wool only inside.'
+      ],
+      ['Trace the collar', 20, 21, 'Exposed wool', 'Cloth facing',
+        'Both short coats have shawl collars. The later covered style loses the contrasting wool face. The late beltless version has a notch.'
+      ],
+      ['Follow the service', 13, 3, 'Army Air Forces', 'U.S. Air Force',
+        'An air patch on wartime olive drab is consistent with Army service. Compare the blue postwar uniform and its insignia.'
+      ],
+      ['Read the Army tag', 0, 0, 'PQD 164 label', 'Collar closed',
+        'On the illustrated tag, the contract and specification have different dates. The latter dates the design revision.',
+        1, 4
+      ],
+      ['Read the Navy tag', 1, 11, 'Naval Clothing Factory', 'DSA contract',
+        'A maker label narrows the period. A dated contract gives firmer evidence. Compare the typeface, fabric wording and size.',
+        2, 2
+      ]
+    ].map(([title, a, b, x, y, p, j = 0, k = 0]) => '<div class="plate"><h3>' + title +
+      '</h3><div class="comparegrid">' + [
+        [a, x, j],
+        [b, y, k]
+      ].map(([i, l, n]) => '<div><button class="pic" onclick="openCoat(' + i + ');photo(' + n +
+        ')">' + img(coats[i].pics[n], l) + '</button><small>' + l + '</small></div>').join('') +
+      '</div><p>' + p + '</p><button class="bare" onclick="' + (a === b ? 'openCoat(0);return;' :
+        '') + 'pair=[' + a + ',' + b + '];save(\'pair\',pair);go(4)">' + (a === b ?
+        'View label and collar' : 'Compare these coats') + '</button></div>').join('') + '</div>'
+}
+
+function fit() {
+  main.innerHTML =
+    `<div class="bar"><h2>Fit reference</h2><select aria-label="Measurement units" onchange="unit=this.value;save('unit',unit);fit()"><option value="in">Inches</option><option value="cm">Centimeters</option></select></div>
+<p class="scope-note">An anonymous reference case, retained for consistent garment comparisons. These dimensions and field notes describe one profile, not a universal sizing recommendation.</p><div class="two"><div class="panel"><small>Listing checker</small><h3>Compare a listing</h3><p>Enter the seller’s flat garment measurements. This checker compares them with the fixed dimensions in Reference profile No. 01, not with the visitor’s body. Leave any unknowns blank.</p><div class="measure"></div><div id="verdict" aria-live="polite"></div><button onclick="measurements=[];save('fit',[]);fit()">Clear measurements</button></div>
+<div class="panel"><small>Reference profile No. 01 · inches</small><svg class="diagram" viewBox="0 0 360 270" role="img" aria-label="Back of coat showing shoulder width, chest width, outer sleeve and underarm measurements">
+<path fill="#e1e5d8" stroke="#46553d" d="M145 28L153 12H207L215 28L253 41L268 54L320 192L288 205L245 108L254 255H106L115 108L72 205L40 192L92 54L107 41Z"/>
+<path stroke="#687758" d="M145 28H215M180 28V255M107 41Q126 63 115 108M253 41Q234 63 245 108M115 145H245V158H115Z"/>
+<g stroke="#994728" stroke-width="2"><path d="M107 41H253M107 36V46M253 36V46M115 108H245M115 103V113M245 103V113M262 38L326 190M80 208L121 115" stroke-dasharray="4 3"/></g>
+<text x="180" y="61" text-anchor="middle">19–20″</text><text x="180" y="99" text-anchor="middle">20–22″</text><text x="316" y="114">24″</text><text x="57" y="158">15″</text></svg>
+<p><b>Shoulders</b> · Across the back, seam to seam. <b>Chest</b> · Button the coat, lay it flat and measure straight across under the arms.</p><p><b>Top sleeve</b> · Shoulder seam to cuff along the outside. <b>Underarm</b> · Armpit seam to cuff. The profile’s middle reading of 21″ needs the same starting point to be comparable. Raglan sleeves lack a fixed shoulder seam.</p></div></div>
+<div class="panel"><h3>Field notes</h3><p class="muted">Reference profile No. 01 · Recorded garment dimensions in inches. Sleeve readings run top / middle / underarm.</p>
+<div class="scroll"><table><thead><tr><th>Garment</th><th>Shoulders</th><th>Pit to pit</th><th>Sleeve</th><th>Fit</th></tr></thead><tbody>
+<tr><td>1944 Army 40S</td><td>—</td><td>20</td><td>24 / 21.5 / 16</td><td>Best Army fit</td></tr>
+<tr><td>1944 Army 40R</td><td>20</td><td>22</td><td>25 / — / —</td><td>Good body, long sleeves</td></tr>
+<tr><td>USMC 6L</td><td>20</td><td>21</td><td>24 / 21 / 15</td><td>Best Marine fit</td></tr>
+<tr><td>USMC greens jacket 5M</td><td>18</td><td>18</td><td>24 / 22 / 17</td><td>Tight, smallest wearable</td></tr>
+<tr><td>USMC greens jacket 4M</td><td>17</td><td>18</td><td>—</td><td>Too small</td></tr></tbody></table></div></div>
+<div class="two"><div class="panel"><h3>Profile No. 01 · sizing context</h3><p>6′1″ · 168 lb · 39″ chest · 35″ measured waist · 38″ hips · 15½″ neck. Reference sizes are 40R suit and 34 waist.</p><p>The 1942 Marine green trousers measured about 36–36½″ around and felt tight. Look for <b>37–38″ actual waistband</b> or 18½–19″ flat, buttoned and aligned. Check the rise. The recorded 41″ length was 2–3″ too long for this profile, so compare about 38–39″ using the same endpoints. Confirm inseam separately.</p></div>
+<div class="panel"><h3>Ask the seller</h3><textarea rows="7" aria-label="Message to seller" oninput="sellerNote=this.value;save('sellerNote',sellerNote)">Could you button the coat, lay it flat with the liner in, and measure across the back shoulder seams, pit to pit, outside shoulder seam to cuff, armpit to cuff and base of collar to hem? Could you also send photos of the contract and fabric tags, button faces and any moth damage or alterations? Thanks!</textarea><button onclick="copyNote(this)">Copy message</button></div></div>`
+  if (sellerNote !== null) $('textarea').value = sellerNote;
+  $('.bar select').value = unit
+  $('.measure').innerHTML = ['Shoulders', 'Pit to pit', 'Top sleeve', 'Middle sleeve', 'Underarm']
+    .map((n, i) => '<label>' + n + ' (' + unit +
+      ')<input type="number" min="0" step="any" inputmode="decimal" value="' + (measurements[i] ? +(
+        measurements[i] * (unit === 'cm' ? 2.54 : 1)).toFixed(2) : '') +
+      '" oninput="measurements[' + i +
+      ']=Number.isFinite(this.valueAsNumber)&&this.valueAsNumber>0?this.valueAsNumber/(unit===\'cm\'?2.54:1):null;assess()"></label>'
+    ).join('')
+  assess()
+}
+async function copyNote(b) {
+  let t = $('textarea');
+  try {
+    await navigator.clipboard.writeText(t.value);
+    b.textContent = 'Copied'
+  } catch {
+    t.select();
+    b.textContent = 'Selected · copy with keyboard'
+  }
+}
+
+function assess() {
+  save('fit', measurements);
+  let output = '',
+    miss = 0,
+    flags = 0;
+  [
+    [19, 20, 'Shoulders'],
+    [20, 22, 'Chest'],
+    [23.5, 24.5, 'Top sleeve'],
+    [21, 21.5, 'Middle'],
+    [15, 16, 'Underarm']
+  ].forEach(([lo, hi, n], i) => {
+    let v = measurements[i];
+    if (!v) {
+      if (i < 3) miss++;
+      return
+    }
+    let side = v < lo - .005 ? -1 : v > hi + .005 ? 1 : 0
+    let note = side ? (side < 0 ? ['Narrower than the reference range', 'Below the reference 40S width',
+      'Shorter than the reference target', 'Check where the tape starts',
+      'Shorter than both reference coats'
+    ] : ['Wider shoulders can lengthen the sleeve', 'Extra room, check with layers',
+      'Longer than the reference target; the recorded 25″ sleeve was too long for this profile', 'Check where the tape starts',
+      'Longer than both reference coats'
+    ])[i] : 'Within the reference range'
+    if (side && i < 3) flags++
+    output += '<div class="fitline ' + (side ? 'warning' : '') + '"><b>' + n + '</b> · ' +
+      note + '</div>'
+  })
+  $('#verdict').innerHTML = '<h3>' + (flags ? 'Check before bidding' : miss ? 'Missing ' + miss +
+      ' key measurement' + (miss === 1 ? '' : 's') : 'Close match to profile No. 01 on all three key measurements') +
+    '</h3>' + output +
+    '<p class="sub">Reference profile No. 01 uses 19–20″ shoulders, 20–22″ chest and a 24″ outer sleeve with a ½″ allowance. Middle and underarm are secondary checks. Lining thickness and layers can change the fit.</p>'
+}
+
+function usSources() {
+  let examples = [
+    [0, 1, 'Army size 40 · $85 displayed, accepted offer undisclosed'],
+    [0, 0, 'Army 40R · $150, ended with zero bids'],
+    [1, 0, 'Marine 1942 listing · $25 displayed, best offer accepted'],
+    [1, 1, 'Marine 1965 · $60 displayed'],
+    [2, 1, 'Navy 1973 38R · $175 dealer listing, 19 / 21 / 24'],
+    [2, 0, 'Navy 1974 40R · $165 dealer listing, 19 / 22 / 25'],
+    [2, 2, 'Officer 1968 size 40 · $225 dealer listing'],
+    [3, 0, 'WWII Navy size 40 · $275 dealer listing'],
+    [3, 1, '1952 Navy size 36 · $175 dealer listing'],
+    [4, 1, 'First pattern mackinaw · $285 dealer listing'],
+    [5, 1, 'Bridge coat 42L · $150 displayed'],
+    [6, 2, '1950s USAF · $99.99 displayed'],
+    [7, 1, 'Named WAVES with liner · $225 dealer listing'],
+    [8, 0, 'Army AG-44 · $30 displayed'],
+    [9, 3, '1969 USAF size 39R · $59.99 displayed'],
+    [10, 0, 'Army short officer coat · $85 displayed'],
+    [11, 0, '1950 cotton trench · $69.99 displayed']
+  ]
+  main.innerHTML =
+    '<h2>Sources & price notes</h2><div class="two"><div class="panel"><h3>How to use the prices</h3><p>These are broad buying estimates for wearable examples in US dollars before shipping. They combine listing observations with judgment about related styles. They are not calculated sale averages. When an offer is hidden, the displayed amount is only a reference.</p><p>Use Sold listings on each coat to check recent results. Compare the same size, condition and hardware. A missing belt, damaged lining, moth tracks under the collar or short altered cuffs can erase a bargain.</p><p>Evidence is thinner for Coast Guard attribution, private officer purchases and later jeep coats. Avoid paying a rarity premium without documentation. Budget filters use the bottom of each range.</p><h3 class="section">Scope & evidence</h3><p>This is a visual selection of 20 wool coat entries and five wool-lined comparisons. Entries include changes in hardware and service use. Dates describe the examples or general period, not exact adoption or retirement dates. An era filter groups designs and examples, without implying combat use.</p><p>Each gallery credits the specific image source. Commercial titles are leads. Look for the actual specification, maker, shell percentage and contract on the coat you are buying. A weave name alone cannot establish pure wool.</p><h3 class="section">Further reading</h3>' + [
+      ['https://usww2uniforms.com/164.html', 'Army PQD 164 specification and views'],
+      ['https://www.raregearusa.com/ja/blogs/military-guides/us-navy-peacoat-label-history-from-ww2-until-now-rare-gear-usa',
+        'Rare Gear USA · dated Navy labels'
+      ],
+      [photos['6_1'][1], 'The Fedora Lounge · bridge coat guide'],
+      ['https://www.history.uscg.mil/Browse-by-Topic/History-Heritage-Traditions/Uniforms/',
+        'Coast Guard uniform history'
+      ],
+      ['https://www.usmilitariaforum.com/forums/topic/1771-m38-m41-m43-mackinaws/',
+        'Collector discussion · mackinaw patterns'
+      ],
+      [photos['32_0'][1], 'Army Navy Warehouse · officer field coat']
+    ].map(([url, n]) => '<p>' + link(url, n) + '</p>').join('') +
+    '</div><div class="panel"><h3>Market references</h3><p class="sub">December 2026 research snapshot. Listings may expire. Dimensions are shoulder / chest / outer sleeve in inches.</p>' +
+    examples.map(([i, j, n]) => '<p>' + link(urls[i][j], n) + '</p>').join('') + '</div></div>'
+}
+
+function setCountry(code) {
+  if (!Object.hasOwn(countries, code)) return;
+  country = code;
+  F = {};
+  go([0, 1, 5].includes(page) ? page : 0);
+}
+
+function head() {
+  $('#country-nav').innerHTML = Object.entries(countries).map(([code, c]) => {
+    const count = Object.values(coats).filter(x => code === 'all' || x.country === code).length;
+    return '<a href="#' + code + '/catalog" ' + (country === code ? 'aria-current="page" class="active"' : '') +
+      ' onclick="setCountry(\'' + code + '\');return false">' + c.name + '<span>' + count + '</span></a>';
+  }).join('');
+  $('#section-nav').innerHTML = names.slice(0, 4).map((n, i) =>
+    '<button class="' + (page === i ? 'active' : '') + '" ' + (page === i ? 'aria-current="page"' : '') + ' onclick="go(' + i + ')">' +
+    (i === 3 ? ico('book') : i === 2 ? ico('fit') : '') + n + (i === 3 ? ' (' + saved.length + ')' : '') + '</button>').join('');
+  $('#comp').setAttribute('aria-current', page === 4 ? 'page' : 'false');
+  $('#comp').innerHTML = ico('compare') + 'Compare' + (pair.length ? ' (' + pair.length + ')' : '');
+  const hero = $('.hero');
+  hero.hidden = page !== 0;
+  hero.classList.toggle('international', country !== 'us');
+  $('.hero h1').textContent = countries[country].heading;
+  $('.hero .eyebrow').textContent = (country === 'all' ? 'Nine countries' : countries[country].name) + ' / 1935–1980';
+  $('.hero .inner p').textContent = countries[country].note;
+  $('.credit').hidden = country !== 'us';
+  $('.tray').hidden = !pair.length || page === 4;
+  $('.tray').innerHTML = '<button onclick="go(4)">' + pair.length + ' of 2 selected</button><button class="primary" onclick="go(' +
+    (pair.length === 2 ? 4 : 0) + ')">' + (pair.length === 2 ? 'Compare' : 'Pick another') + '</button><button aria-label="Clear selection" onclick="clearPair()">✕</button>';
+  $('#footer-sources').href = '#' + country + '/sources';
+}
+
+function card(c) {
+  return '<div class="card"><button class="pic" onclick="openCoat(' + c.i + ')">' + img(c.pics[0], c.t) +
+    '</button>' + bookmark(c.i) + '<div class="cardbody"><div class="country-label">' + countryName(c) +
+    '</div><div class="row"><small>' + c.b + '</small><span class="meta">' + c.d + '</span></div><h3><button class="bare" onclick="openCoat(' + c.i + ')">' +
+    c.t + '</button></h3><div class="sub">' + c.m + '</div>' + (c.service ? '<div class="service-label">' + c.service + '</div>' : '') +
+    '</div><div class="row cardfoot"><b>' + priceText(c) + '</b>' + check(c.i) + '</div></div>';
+}
+
+function catalog() {
+  const pool = catalogPool(),
+    opts = k => [...new Set(pool.map(c => c[k]).filter(Boolean))].sort();
+  const hasLiners = pool.some(c => c.materialCategory === 'liner');
+  const materials = ['Wool shells', ...(hasLiners ? ['Wool liners'] : []), ...['Kersey', 'Gabardine', 'Serge', 'Melton'].filter(m => pool.some(c => c.m.toLowerCase().includes(m.toLowerCase())))];
+  main.innerHTML = '<div class="bar"><div class="row"><h2>' + (page === 3 ? 'Saved coats' : country === 'all' ? 'All countries' : countries[country].name + ' catalog') +
+    '</h2><span id="count" class="sub" aria-live="polite"></span></div><div class="actions">' +
+    select('order', 'Featured', ['Oldest first', 'Lowest price', 'Highest price', 'Branch A–Z', 'Country A–Z']) +
+    '<button id="more" aria-expanded="' + !!F.more + '" onclick="F.more=!F.more;catalog()">More filters ' + (F.more ? '−' : '+') + '</button></div></div>' +
+    '<p class="scope-note">' + (page === 3 ? 'Your bookmarks from every country.' : country === 'all' ? 'Browse the whole collection, or choose a country above.' : 'Search and filters apply to ' + countries[country].name + '.') +
+    ' Select any two coats to compare across countries.</p><div class="filters"><div class="search">' + ico('search') +
+    '<input aria-label="Search coats" type="search" placeholder="Search coats, countries, fabric, labels…" oninput="F.q=this.value;results()"></div>' +
+    ((country === 'all' || page === 3) ? select('countryName', 'All countries', opts('countryName')) : '') +
+    select('b', 'All branches', opts('b')) + select('e', 'All eras', ['WWII', 'Korea', 'Vietnam'].filter(e => pool.some(c => c.e.includes(e)))) +
+    select('s', 'All styles', opts('s')) + select('fabric', 'All materials', materials) +
+    (F.more ? select('r', 'All roles', opts('r')) + select('price', 'Any budget', ['Up to $50', 'Up to $100', 'Up to $150', 'Up to $200', 'No USD estimate']) +
+      (opts('service').length ? select('service', 'All services', opts('service')) : '') : '') +
+    '<button class="bare" onclick="F={};catalog()">Reset</button></div><div id="results"></div>' +
+    '<p class="sub section">Era filters describe the garment period, not proof of combat use. USD ranges are estimates before shipping; “Check listings” means no range is established. Budget limits exclude entries without a USD estimate. ' +
+    '<a href="#' + country + '/sources" onclick="go(5);return false">Sources & price notes</a></p>';
+  $('.search input').value = F.q || '';
+  results();
+}
+
+function results() {
+  let list = catalogPool().filter(c => ['b', 's', 'r', 'service', 'countryName'].every(k => !F[k] || F[k] === c[k]) &&
+    c.e.includes(F.e || '') && (!F.price || (F.price === 'No USD estimate' ? c.low === null : c.low !== null && c.low <= Number(F.price.split('$')[1]))) &&
+    (!F.fabric || (F.fabric === 'Wool shells' ? c.materialCategory === 'shell' : F.fabric === 'Wool liners' ? c.materialCategory === 'liner' : c.m.toLowerCase().includes(F.fabric.toLowerCase()))) &&
+    (F.q || '').toLowerCase().trim().split(/\s+/).every(w => c.searchText.includes(w)));
+  if (F.order) list.sort((a, b) => {
+    if (F.order === 'Oldest first') return a.sortYear - b.sortYear;
+    if (F.order === 'Country A–Z') return a.countryName.localeCompare(b.countryName) || a.i - b.i;
+    if (F.order === 'Branch A–Z') return a.b.localeCompare(b.b);
+    if (a.low === null) return b.low === null ? 0 : 1;
+    if (b.low === null) return -1;
+    return F.order === 'Lowest price' ? a.low - b.low : b.high - a.high;
+  });
+  $('#count').textContent = list.length + ' ' + (list.length === 1 ? 'entry' : 'entries');
+  $('#results').innerHTML = list.length ? '<div class="grid">' + list.map(card).join('') + '</div>' :
+    '<div class="empty"><h3>' + (page === 3 && !saved.length ? 'Save a coat with the bookmark icon' : 'No matching coats') +
+    '</h3><button onclick="F={};catalog()">Clear filters</button><button onclick="setCountry(\'all\')">Browse all countries</button></div>';
+  const advanced = [F.price, F.r, F.service].filter(Boolean).length;
+  $('#more').textContent = 'More filters' + (advanced ? ' (' + advanced + ')' : '') + ' ' + (F.more ? '−' : '+');
+}
+
+function photo(j) {
+  const c = coats[current],
+    f = c.pics[j],
+    url = photos[f][1];
+  $('#gallery').innerHTML = '<button class="big" aria-label="Toggle photo size" onclick="this.classList.toggle(\'zoom\')">' + img(f, c.t + ' reference ' + (j + 1)) +
+    '</button><div class="thumbs">' + c.pics.map((v, k) => '<button aria-label="View photo ' + (k + 1) + '" aria-pressed="' + (j === k) + '" onclick="photo(' + k + ')" class="' + (j === k ? 'current' : '') + '">' + img(v, 'Photo ' + (k + 1)) + '</button>').join('') +
+    '</div><div class="sub">' + (j + 1) + ' / ' + c.pics.length + ' · ' + link(url, 'Photo source · ' + new URL(url).hostname.replace('www.', '')) +
+    '<p>Reference photographs may show different surviving examples. Read the dating notes and the linked source.</p></div>';
+}
+
+function openCoat(i) {
+  if (!Object.hasOwn(coats, i)) return;
+  current = i;
+  const c = coats[i];
+  $('#inside').innerHTML = '<div class="detail"><div class="gallery" id="gallery"></div><article><div class="country-label">' + countryName(c) +
+    '</div><small>' + serviceText(c) + ' · ' + c.d + '</small><h2 id="coat-title">' + c.t + '</h2><p>' + c.r + ' &nbsp;·&nbsp; ' + c.m +
+    '</p><div class="actions" id="tools">' + actions(c) + '</div><h4>What to look for</h4><p>' + c.id + '</p><h4>Dating & variations</h4><p>' + c.tip +
+    '</p><div class="fitbox"><h4>Reference fit · profile No. 01</h4>' + c.fit + '</div><h3>' + priceText(c) + '</h3><div class="sub">' +
+    (c.p ? 'Estimated USD shopping range' + (c.limitedEvidence ? ' · Limited evidence' : '') : 'No USD buying range established') +
+    ' · <a href="#' + country + '/sources" onclick="go(5);return false">Price notes</a></div>' +
+    (c.marketNote ? '<p class="sub section">' + escapeHTML(c.marketNote) + '</p>' : '') +
+    '<div class="actions">' + listing(c) + listing(c, true) + '</div>' + sourceLinks(c) +
+    '<p class="sub section">Search terms: ' + c.q + '</p></article></div>';
+  photo(0);
+  if (!dlg.open) dlg.showModal();
+  dlg.scrollTop = 0;
+}
+
+function sourceLinks(c) {
+  return c.sources ? '<div class="source-links"><h4>Reference evidence</h4>' + c.sources.map(s => '<p>' + link(s.url, escapeHTML(s.label)) + '</p>').join('') + '</div>' : '';
+}
+
+function compare() {
+  main.innerHTML = '<div class="bar"><h2>Compare coats</h2><button onclick="clearPair()">Clear pair</button></div>' +
+    '<p class="scope-note">Your comparison pair stays selected as you browse different countries.</p><div id="replace"></div><div class="comparegrid">' + [0, 1].map(k => {
+      const c = coats[pair[k]];
+      return c ? '<div class="compare"><div class="bar"><div><div class="country-label">' + countryName(c) + '</div><small>' + serviceText(c) +
+        '</small></div><button onclick="choose(' + c.i + ')" aria-label="Remove ' + escapeHTML(c.t) + '">✕</button></div><button class="pic" onclick="openCoat(' + c.i + ')">' +
+        img(c.pics[0], c.t) + '</button><h3>' + c.t + '</h3>' + c.d + ' · ' + c.r + '<p>' + c.m + '</p><b>' + priceText(c) +
+        '</b><h4>Identification</h4>' + c.id + '<h4>Dating</h4>' + c.tip + '<h4>Reference fit · profile No. 01</h4>' + c.fit +
+        '<div class="actions section"><button onclick="openCoat(' + c.i + ')">Photos & sources</button>' + listing(c) + '</div></div>' :
+        '<div class="compare empty"><h3>Choose a coat</h3><button onclick="setCountry(\'all\')">Browse all countries</button></div>';
+    }).join('') + '</div>';
+}
+
+// Each country has visual comparisons, using the same permanent coat IDs as favorites.
+const guidePairs = {
+  uk: [
+    ['Read the pattern label', 100, 101, '1940 pattern', '1951 pattern', 'Similar fronts can conceal different pattern labels. Compare the maker, manufacture date and later reuse marks.'],
+    ['Follow the service', 102, 103, 'RAF greatcoat', 'Navy duffle', 'Buttoned blue-grey wool and a hooded toggle-fastened duffle are different families. Confirm the service on labels and hardware.']
+  ],
+  ca: [
+    ['Inspect the rear belt', 110, 111, 'Wartime army', '49 pattern', 'Compare the wartime buttoned half-belt with the postwar fixed back. Date the garment from its label rather than its buttons alone.'],
+    ['Read the national marks', 110, 112, 'Army', 'RCAF', 'Commonwealth silhouettes can look alike. Canadian manufacturers and service markings establish more than colour alone.']
+  ],
+  de: [
+    ['Compare the collars', 120, 121, 'M36', 'M40', 'A contrasting dark collar versus matching cloth is a starting point. Depot stamps, fabric and repairs provide the supporting evidence.'],
+    ['Separate postwar services', 122, 123, 'West Germany', 'East Germany', 'Bundeswehr and NVA coats are distinct postwar families. A grey double-breasted coat is not automatically a WWII original.'],
+    ['Check wartime attribution', 120, 123, 'Wartime Heer', 'Postwar NVA', 'Similar collars can mislead. Inspect internal labels and avoid treating replacement insignia as proof of age.']
+  ],
+  su: [
+    ['Read the factory stamp', 130, 131, 'Wartime shinel', 'M1969 family', 'Check the fastening and internal stamps. An undated wartime attribution and a documented 1974 production stamp carry different levels of certainty.']
+  ],
+  au: [
+    ['Check service and cut', 140, 141, 'AWAS', 'Postwar army', 'The AWAS museum example is a women’s-service coat. Compare shaping and shoulder titles before using a men’s sizing assumption.'],
+    ['Date the actual example', 141, 142, '1951 example', '1966 example', 'The label can separate similar khaki coats. A period grouping does not prove that the wearer served overseas.']
+  ],
+  fr: [
+    ['Count the front rows', 150, 151, '1938 capote', 'M47 greatcoat', 'Compare the single-breasted wartime example with the double-breasted postwar coat, then inspect the date stamp and any alterations.'],
+    ['Check the length', 151, 152, 'Army greatcoat', 'Naval caban', 'A long wool army coat and a short naval caban need different measurements. Anchor buttons are a clue, not complete provenance.']
+  ],
+  it: [
+    ['Read the service details', 160, 161, 'Army officer', 'Aeronautica officer', 'Compare collar and cuff details with air-force buttons and the tailor’s label. Private tailoring makes dimensions especially important.']
+  ],
+  jp: [
+    ['Read the issue marks', 170, 171, 'Type 98', 'Type 3 marked', 'Both examples have simple buttoned fronts. The late-war source uses mixed model terminology, so prioritize stamp photos over the listing title.']
+  ],
+  all: [
+    ['Compare Commonwealth labels', 100, 110, 'United Kingdom', 'Canada', 'Shared design traditions do not make the country interchangeable. Inspect manufacturers, acceptance marks and documented dates.'],
+    ['Separate German periods', 120, 123, 'Wartime Heer', 'Postwar NVA', 'Check the service and date before treating similar grey wool coats as the same pattern.'],
+    ['Compare naval cuts', 1, 152, 'U.S. peacoat', 'French caban', 'Compare fronts, collars and button designs, then use garment measurements rather than a tag-size conversion.'],
+    ['Compare long wool coats', 0, 130, 'U.S. Army', 'Soviet Army', 'Look inside the overlapping front. Fastenings, labels and cloth can distinguish superficially similar long military coats.'],
+    ['Trace the postwar family', 141, 142, 'Australia · 1951', 'Australia · 1966', 'A documented manufacture date is stronger than a broad era label. Similar cuts can span decades.'],
+    ['Inspect officer tailoring', 160, 161, 'Italy · Army', 'Italy · Air Force', 'The tailor, service marks and actual dimensions matter more than a modern size estimate.'],
+    ['Read Japanese stamps', 170, 171, 'Type 98', 'Type 3 marked', 'Inspect issue marks before relying on overlapping seller model names.']
+  ]
+};
+
+function guide() {
+  if (country === 'us') {
+    usGuide();
+    return;
+  }
+  main.innerHTML = '<h2>' + countries[country].name + ' · identification guide</h2><p class="section">Start with the silhouette, then check the label. Select a photograph to inspect its reference example.</p><div class="two">' +
+    guidePairs[country].map(([title, a, b, x, y, note]) => '<div class="plate"><h3>' + title + '</h3><div class="comparegrid">' + [
+        [a, x],
+        [b, y]
+      ].map(([id, label]) => '<div><button class="pic" onclick="openCoat(' + id + ')">' + img(coats[id].pics[0], label) + '</button><small>' + label + '</small></div>').join('') +
+      '</div><p>' + note + '</p><button class="bare" onclick="pair=[' + a + ',' + b + '];save(\'pair\',pair);go(4)">Compare these coats</button></div>').join('') + '</div>';
+}
+
+function sources() {
+  if (country === 'us') {
+    usSources();
+    return;
+  }
+  const list = scopedCoats().filter(c => c.sources);
+  main.innerHTML = '<h2>' + countries[country].name + ' · sources & price notes</h2><div class="panel"><h3>Read the evidence with the coat</h3>' +
+    '<p>This is a curated selection of wool military outerwear from approximately 1935–1980, not an exhaustive uniform encyclopedia. Each new entry links to its museum, auction or dealer reference. Dealer dating and model names are identified as attributions where appropriate.</p>' +
+    '<p>Country tabs group the issuing service, not necessarily the place a coat was manufactured. Wartime, West German and East German services are labelled separately. The Korea and Vietnam filters are period groupings; they do not establish combat use.</p>' +
+    '<p>New entries show “Check listings” where a defensible USD buying range is unavailable. Any quoted market observation below is a single asking price or auction result in its stated currency, not a current offer or sale average. Shipping, premiums, tax and currency conversion can change the total. Budget limits exclude entries with no USD estimate; use “No USD estimate” to find those entries.</p>' +
+    '<p>Use Sold listings to research comparable size and condition. Check whether a listing is an original, reproduction, later pattern example or altered survivor. A weave name alone does not establish pure wool.</p>' +
+    '<p><a href="#us/sources" onclick="country=\'us\';go(5);return false">Read the original U.S. sources and pricing notes</a></p></div>' +
+    '<div class="two">' + list.map(c => '<div class="panel"><div class="country-label">' + countryName(c) + '</div><h3>' + c.t + '</h3>' + sourceLinks(c) +
+      '<p class="sub section">' + escapeHTML(c.marketNote) + '</p><button onclick="openCoat(' + c.i + ')">Inspect coat</button></div>').join('') + '</div>';
+}
+
+const routes = ['catalog', 'guide', 'fit', 'saved', 'compare', 'sources'];
+
+function go(n, reset = false, updateHistory = true, moveFocus = true) {
+  if (!Number.isInteger(n) || !routes[n]) n = 0;
+  dlg.close();
+  if (reset || (n !== page && [0, 3].includes(n))) F = {};
+  page = n;
+  const hash = '#' + country + '/' + routes[n];
+  if (updateHistory && location.hash !== hash) history.pushState(null, '', hash);
+  head();
+  [catalog, guide, fit, catalog, compare, sources][page]();
+  document.title = names[page] + ' · ' + ([2, 3, 4].includes(page) ? 'All countries' : countries[country].name) + ' · Quartermaster';
+  if (moveFocus) main.focus({
+    preventScroll: true
+  });
+  window.scrollTo(0, 0);
+}
+
+function restoreRoute(moveFocus = true) {
+  const parts = location.hash.slice(1).split('/');
+  const next = parts.length === 2 && Object.hasOwn(countries, parts[0]) ? parts[0] : 'us';
+  if (next !== country) F = {};
+  country = next;
+  const n = routes.indexOf(parts.length === 2 ? parts[1] : parts[0]);
+  go(n < 0 ? 0 : n, false, false, moveFocus);
+}
+window.addEventListener('hashchange', () => restoreRoute());
+restoreRoute(false);
