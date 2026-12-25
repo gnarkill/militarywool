@@ -41,6 +41,5 @@ The pre-launch checks cover JavaScript syntax, all country views and galleries i
 
 The image folder is approximately 14.7 MB, reduced from 19.6 MB (about 25%). Five large JPEGs were resized to a maximum dimension of 1600 pixels and/or recompressed; smaller originals were retained where recompression would not save space. Source credits remain unchanged.
 
-## Before public launch
 
 
