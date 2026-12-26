@@ -11,8 +11,8 @@ Open `index.html` in your browser. This is a plain HTML, CSS, and JavaScript web
 - `css/styles.css`: colors, typography, layouts, and responsive rules. The hero photo path is relative to this stylesheet (`../images/`).
 - `js/catalog.js`: photo paths and credits, original market references, and all 48 coat records across nine countries. Photo paths are relative to the HTML page (`images/`).
 - `js/identification.js`: U.S. stamp and label photographs, period sizing explanations, trouser notes, and source links. Loaded before `app.js`.
-- `js/app.js`: country navigation, filters, chronological timeline, identification guides, saved coats, comparison, fit tools, and browser storage.
-- `images/`: catalog photographs, the original U.S. hero, and eight country-specific period hero photographs. Larger images are resized/recompressed for web delivery.
+- `js/app.js`: country navigation, filters, chronological timeline, identification guides, saved coats, comparison, fit tools, About page, and browser storage.
+- `images/`: catalog photographs, country-specific period hero photographs, and About-page images. Larger images are resized/recompressed for web delivery.
 
 Load `catalog.js` before `app.js`, after the page markup, as shown in the HTML. These are ordinary scripts, so they work when opening the HTML directly from disk.
 
@@ -26,11 +26,13 @@ Price ranges use an en dash, such as `65–150`. Use `null` when no reliable USD
 
 Country labels and introductions live in `countries`; visual guide comparisons live in `guidePairs`. Country hero images, crop positions, and source/license credits live in `heroPhotos` in `js/app.js`; “All countries” intentionally falls back to the U.S. hero. Keep those credits synchronized with `docs/image-rights.csv`. The original U.S. guide and sources remain in `usGuide()` and `usSources()`.
 
+The About page uses an AI-extended decorative version of the supplied shipboard photo; its visible credit links to the original image. The generation prompt and image-rights notes are in `docs/about-hero-generation.md` and `docs/image-rights.csv`.
+
 ## Navigation and saved information
 
 Country tabs scope the catalog, timeline, ID guide, and sources. “All countries” combines the collection. Saved coats, comparison choices, fit measurements, units, and seller-message drafts are shared across countries and saved in this browser. They do not sync between devices. The fixed targets and field notes are presented as “Reference profile No. 01.” The original measurements remain visible as an anonymous reference case; relabeling does not remove them. The checker compares listings with that profile, not with a visitor’s body.
 
-Addresses such as `#uk/catalog`, `#all/guide`, and `#fr/sources` preserve the country and section. Sections are `catalog`, `timeline`, `guide`, `fit`, `saved`, `compare`, and `sources`. Legacy links such as `#fit` still work with the U.S. context.
+Addresses such as `#uk/catalog`, `#all/guide`, and `#fr/sources` preserve the country and section. Sections are `catalog`, `timeline`, `guide`, `fit`, `saved`, `compare`, `sources`, and `about`. Legacy links such as `#fit` still work with the U.S. context.
 
 The timeline groups entries by approximate sorting decade and can be scoped using the country tabs. It displays each record's own date wording and opens the existing coat details. A sorting year is not an exact production date. Flag markers include selected period variants (such as U.S. star counts and Canadian, German, and Italian flags), but this is not an exhaustive historical flag guide. Timeline photographs are surviving-coat references, not verified photos of coats in wartime theatres. Country hero photographs provide period context and do not prove a catalog coat's exact pattern or combat use; their source and license records are in `docs/image-rights.csv`.
 

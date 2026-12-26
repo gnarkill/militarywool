@@ -1158,3 +1158,28 @@ header { justify-content: space-between; }
  .reference-card { grid-template-columns: 90px minmax(0, 1fr); gap: 12px; padding: 12px; }
  .reference-preview { height: 125px; }
 }
+
+.about-page { max-width: 850px; margin: 0 auto; padding: 8px 0 24px; }
+.about-page h1 { font-size: clamp(32px, 5vw, 48px); margin: 12px 0 18px; }
+.about-page .about-intro { font-size: 20px; line-height: 1.6; margin-bottom: 28px; }
+.about-page .panel { margin-bottom: 20px; }
+.about-page p { line-height: 1.75; }
+.about-page .actions { flex-wrap: wrap; }
+#footer-about[aria-current="page"] { font-weight: bold; }
+
+/* About reuses the country hero with its own photograph and reading layout. */
+.hero.about-hero .inner { min-height: 340px; padding-top: 65px; padding-bottom: 65px; }
+.hero.about-hero:after { inset: 0; background: linear-gradient(90deg, #202f25 0%, #202f2500 55%), var(--hero-image) right center / auto 132.25% no-repeat; opacity: 1; }
+.hero.about-hero .inner p { max-width: 440px; }
+.about-author { display: grid; grid-template-columns: minmax(0, 480px) minmax(0, 1fr); gap: 30px; align-items: center; background: transparent; border: 0; padding: 0; }
+.about-author figure { margin: 0; background: transparent; }
+.about-author img { display: block; width: 100%; height: auto; }
+@media (max-width: 640px) {
+ .hero.about-hero .inner { min-height: 290px; padding-top: 44px; padding-bottom: 56px; }
+ .hero.about-hero:after { left: 0; background-position: center, right center; opacity: .7; }
+ .hero.about-hero .inner p { display: block; max-width: 260px; font-size: 15px; }
+ .about-author { grid-template-columns: 1fr; gap: 20px; }
+ .about-author figure { width: 100%; max-width: 480px; margin: 0 auto; }
+}
+
+@media (min-width: 641px) and (max-width: 850px) { .about-author { grid-template-columns: 1fr; } .about-author figure { width: 100%; max-width: 480px; margin: 0 auto; } }

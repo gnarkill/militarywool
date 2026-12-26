@@ -1,7 +1,7 @@
 const $ = s => document.querySelector(s),
   main = $('main'),
   dlg = $('dialog'),
-  names = ['Catalog', 'ID guide', 'Fit reference', 'Saved', 'Compare', 'Sources & price notes', 'Timeline']
+  names = ['Catalog', 'ID guide', 'Fit reference', 'Saved', 'Compare', 'Sources & price notes', 'Timeline', 'About']
 const icons = {
   book: 'M5 3h14v18l-7-5-7 5z',
   compare: 'M9 4H3v16h6zM15 4h6v16h-6z',
@@ -340,7 +340,7 @@ function fit() {
 <p><b>Shoulders</b> · Across the back, seam to seam. <b>Chest</b> · Button the coat, lay it flat and measure straight across under the arms.</p><p><b>Top sleeve</b> · Shoulder seam to cuff along the outside. <b>Underarm</b> · Armpit seam to cuff. The profile’s middle reading of 21″ needs the same starting point to be comparable. Raglan sleeves lack a fixed shoulder seam.</p></div></div>
 <div class="panel"><h3>Field notes</h3><p class="muted">Reference profile No. 01 · Recorded garment dimensions in inches. Sleeve readings run top / middle / underarm.</p>
 <div class="scroll"><table><thead><tr><th>Garment</th><th>Shoulders</th><th>Pit to pit</th><th>Sleeve</th><th>Fit</th></tr></thead><tbody>
-<tr><td>1944 Army 40S</td><td>—</td><td>20</td><td>24 / 21.5 / 16</td><td>Best Army fit</td></tr>
+<tr><td>1944 Army 40S</td><td>20</td><td>20</td><td>24 / 21.5 / 16</td><td>Best Army fit</td></tr>
 <tr><td>1944 Army 40R</td><td>20</td><td>22</td><td>25 / — / —</td><td>Good body, long sleeves</td></tr>
 <tr><td>USMC 6L</td><td>20</td><td>21</td><td>24 / 21 / 15</td><td>Best Marine fit</td></tr>
 <tr><td>USMC greens jacket 5M</td><td>18</td><td>18</td><td>24 / 22 / 17</td><td>Tight, smallest wearable</td></tr>
@@ -462,12 +462,15 @@ function head() {
   $('#comp').setAttribute('aria-current', page === 4 ? 'page' : 'false');
   $('#comp').innerHTML = ico('compare') + 'Compare' + (pair.length ? ' (' + pair.length + ')' : '');
   const hero = $('.hero');
-  hero.hidden = page !== 0;
-  hero.classList.toggle('international', country !== 'us');
-  $('.hero h1').textContent = countries[country].heading;
-  $('.hero .eyebrow').textContent = (country === 'all' ? 'Nine countries' : countries[country].name) + ' / 1935–1980';
-  $('.hero .inner p').textContent = countries[country].note;
-  const photo = heroPhotos[country] || heroPhotos.us;
+  hero.hidden = page !== 0 && page !== 7;
+  hero.classList.toggle('about-hero', page === 7);
+  $('.country-bar').hidden = page === 7;
+  hero.classList.toggle('international', page !== 7 && country !== 'us');
+  $('.hero h1').textContent = page === 7 ? 'About Military Wool' : countries[country].heading;
+  $('.hero h1').id = page === 7 ? 'about-title' : 'collection-title';
+  $('.hero .eyebrow').textContent = page === 7 ? 'An independent field guide' : (country === 'all' ? 'Nine countries' : countries[country].name) + ' / 1935–1980';
+  $('.hero .inner p').textContent = page === 7 ? 'A visual reference for identifying, comparing, and wearing vintage military wool clothing.' : countries[country].note;
+  const photo = page === 7 ? {image: '../images/about-hero-wide.png', position: 'center', source: 'images/about-hero.jpg', credit: 'AI-extended hero', description: 'A decorative AI extension of the supplied shipboard photograph; not an unaltered historical image.', license: ''} : (heroPhotos[country] || heroPhotos.us);
   hero.style.setProperty('--hero-image', 'url("' + photo.image + '")');
   hero.style.setProperty('--hero-position', photo.position || '16%');
   const creditSource = $('.credit-source');
@@ -493,6 +496,8 @@ function head() {
   $('.tray').innerHTML = '<button onclick="go(4)">' + pair.length + ' of 2 selected</button><button class="primary" onclick="go(' +
     (pair.length === 2 ? 4 : 0) + ')">' + (pair.length === 2 ? 'Compare' : 'Pick another') + '</button><button aria-label="Clear selection" onclick="clearPair()">✕</button>';
   $('#footer-sources').href = '#' + country + '/sources';
+  $('#footer-about').href = '#' + country + '/about';
+  $('#footer-about').setAttribute('aria-current', page === 7 ? 'page' : 'false');
 }
 
 function timelineFlag(c) {
@@ -854,7 +859,28 @@ function sources() {
       '<p class="sub section">' + escapeHTML(c.marketNote) + '</p><button onclick="openCoat(' + c.i + ')">Inspect coat</button></div>').join('') + '</div>';
 }
 
-const routes = ['catalog', 'guide', 'fit', 'saved', 'compare', 'sources', 'timeline'];
+function about() {
+  main.innerHTML = `<article class="about-page" aria-labelledby="about-title">
+    <section class="panel about-author"><figure><img src="images/about-author.png" alt="The author wearing a green wool military overcoat" width="1088" height="1446" loading="lazy" decoding="async"></figure><div><h2>Why this exists</h2>
+      <p>Military Wool focuses on clothing from the World War II, Korean War, and Vietnam eras. It began with a practical question: how do you identify an old military coat—and know whether it will fit?</p>
+      <p>The collection brings together photographs, markings, construction details, and measurements to make that research easier. It is a growing selection of surviving examples, rather than a complete uniform encyclopedia.</p></div>
+    </section>
+    <section class="panel"><h2>How to use the guide</h2>
+      <p>Browse by country or choose All countries to explore the whole collection. The timeline places entries in their approximate periods. Open a coat to examine its photographs, identification notes, and sources.</p>
+      <p>Select two coats to compare them side by side, or bookmark examples to revisit. The ID guide explains useful details such as labels, stamps, and period sizing. Follow More photos &amp; references to inspect examples on other websites.</p>
+      <p>The fit notes use <b>Reference profile No. 01</b>, an anonymous case study. Its measurements illustrate how garments compare; they do not prescribe a size for every visitor. Compare an actual garment with a similar piece that fits you.</p>
+      <div class="actions"><button onclick="setCountry('all')">Browse the collection</button><button onclick="go(1)">Open the ID guide</button><button onclick="go(2)">Fit reference</button></div>
+    </section>
+    <section class="panel"><h2>Read the evidence</h2>
+      <p>Dates, model names, and attributions can be uncertain. Source links are included so readers can examine the evidence themselves. A period grouping does not establish combat use, and a convincing label alone does not authenticate a garment.</p>
+      <p>Price ranges are research estimates, not current offers or appraisals. External listings may change or disappear. Photograph credits identify the sources; ownership remains with the respective rights holders.</p>
+      <button class="bare" onclick="go(5)">Sources &amp; price notes →</button>
+    </section>
+    <p class="sub">Bookmarks, comparison choices, entered measurements, and seller-message drafts stay in this browser. There is no account to create, and these settings do not sync between devices.</p>
+  </article>`;
+}
+
+const routes = ['catalog', 'guide', 'fit', 'saved', 'compare', 'sources', 'timeline', 'about'];
 
 function go(n, reset = false, updateHistory = true, moveFocus = true) {
   if (!Number.isInteger(n) || !routes[n]) n = 0;
@@ -864,8 +890,8 @@ function go(n, reset = false, updateHistory = true, moveFocus = true) {
   const hash = '#' + country + '/' + routes[n];
   if (updateHistory && location.hash !== hash) history.pushState(null, '', hash);
   head();
-  [catalog, guide, fit, catalog, compare, sources, renderTimeline][page]();
-  document.title = names[page] + ' · ' + ([2, 3, 4].includes(page) ? 'All countries' : countries[country].name) + ' · Military Wool';
+  [catalog, guide, fit, catalog, compare, sources, renderTimeline, about][page]();
+  document.title = page === 7 ? 'About · Military Wool' : names[page] + ' · ' + ([2, 3, 4].includes(page) ? 'All countries' : countries[country].name) + ' · Military Wool';
   if (moveFocus) main.focus({
     preventScroll: true
   });
