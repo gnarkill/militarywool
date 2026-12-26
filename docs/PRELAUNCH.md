@@ -25,3 +25,7 @@ Publish `index.html`, `Quartermaster.html`, and the `css/`, `js/`, and `images/`
 ## Local recovery copy
 
 Pre-change HTML/JavaScript/README and original versions of JPEGs processed during optimization were copied to `/tmp/quartermaster-prelaunch-backup`. This is a temporary recovery copy, not a permanent backup or a deployable folder.
+
+## ID-guide draft
+
+Added `js/identification.js`, loaded before the application script. New material covers Marine underarm stamps, Army contract labels, period size-code interpretation, and green wool trouser inspection. Marine S/M/L meanings are identified as collector interpretation pending a verified period fitting table. Source links accompany the claims. Four new third-party reference photographs remain unverified in `image-rights.csv`. Publication of the ID-guide update was authorized by the project owner. Photo permission statuses remain unverified.

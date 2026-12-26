@@ -217,7 +217,7 @@ dlg.onclick = e => {
 
 function usGuide() {
   main.innerHTML =
-    '<h2>Identification guide</h2><p class="section">Start with the silhouette, then check the label. Select a photo to inspect the garment.</p><div class="two">' + [
+    markingsGuide() + '<h2 class="section">Compare the silhouettes</h2><p class="section">Select a photo to inspect the garment.</p><div class="two">' + [
       ['Count the buttons', 1, 8, 'Five pairs', 'Four pairs',
         'Raise the collar before counting. Ten suggests an earlier Navy coat. Eight spans several postwar decades.'
       ],
@@ -547,7 +547,7 @@ function guide() {
     usGuide();
     return;
   }
-  main.innerHTML = '<h2>' + countries[country].name + ' · identification guide</h2><p class="section">Start with the silhouette, then check the label. Select a photograph to inspect its reference example.</p><div class="two">' +
+  main.innerHTML = '<p class="scope-note"><button onclick="country=\'us\';go(1)">U.S. stamps, sizing & trousers</button></p><h2>' + countries[country].name + ' · identification guide</h2><p class="section">Start with the silhouette, then check the label. Select a photograph to inspect its reference example.</p><div class="two">' +
     guidePairs[country].map(([title, a, b, x, y, note]) => '<div class="plate"><h3>' + title + '</h3><div class="comparegrid">' + [
         [a, x],
         [b, y]

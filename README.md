@@ -10,6 +10,7 @@ Open `index.html` in your browser. This is a plain HTML, CSS, and JavaScript web
 - `Quartermaster.html` and `js/legacy-entry.js`: compatibility redirect for old links; preserves the section hash.
 - `css/styles.css`: colors, typography, layouts, and responsive rules. The hero photo path is relative to this stylesheet (`../images/`).
 - `js/catalog.js`: photo paths and credits, original market references, and all 48 coat records across nine countries. Photo paths are relative to the HTML page (`images/`).
+- `js/identification.js`: U.S. stamp and label photographs, period sizing explanations, trouser notes, and source links. Loaded before `app.js`.
 - `js/app.js`: country navigation, filters, identification guides, saved coats, comparison, fit tools, and browser storage.
 - `images/`: 126 catalog photographs and the original hero photograph, with five larger photographs resized/recompressed for web delivery. A tiny dropdown arrow remains inline in the CSS.
 
@@ -43,3 +44,5 @@ The image folder is approximately 14.7 MB, reduced from 19.6 MB (about 25%). Fiv
 
 
 
+
+The ID-guide draft adds Marine and Army marking examples. Numeric Marine sizing is explained cautiously, without an unsupported modern conversion chart. The photo permissions inventory includes the four additional reference photographs; they are not cleared merely by crediting their sources.
