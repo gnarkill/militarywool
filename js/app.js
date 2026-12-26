@@ -1,7 +1,7 @@
 const $ = s => document.querySelector(s),
   main = $('main'),
   dlg = $('dialog'),
-  names = ['Catalog', 'ID guide', 'Fit reference', 'Saved', 'Compare', 'Sources & price notes']
+  names = ['Catalog', 'ID guide', 'Fit reference', 'Saved', 'Compare', 'Sources & price notes', 'Timeline']
 const icons = {
   book: 'M5 3h14v18l-7-5-7 5z',
   compare: 'M9 4H3v16h6zM15 4h6v16h-6z',
@@ -374,7 +374,7 @@ function setCountry(code) {
   if (!Object.hasOwn(countries, code)) return;
   country = code;
   F = {};
-  go([0, 1, 5].includes(page) ? page : 0);
+  go([0, 1, 5, 6].includes(page) ? page : 0);
 }
 
 function head() {
@@ -383,9 +383,9 @@ function head() {
     return '<a href="#' + code + '/catalog" ' + (country === code ? 'aria-current="page" class="active"' : '') +
       ' onclick="setCountry(\'' + code + '\');return false">' + c.name + '<span>' + count + '</span></a>';
   }).join('');
-  $('#section-nav').innerHTML = names.slice(0, 4).map((n, i) =>
+  $('#section-nav').innerHTML = [0, 6, 1, 2, 3].map(i =>
     '<button class="' + (page === i ? 'active' : '') + '" ' + (page === i ? 'aria-current="page"' : '') + ' onclick="go(' + i + ')">' +
-    (i === 3 ? ico('book') : i === 2 ? ico('fit') : '') + n + (i === 3 ? ' (' + saved.length + ')' : '') + '</button>').join('');
+    (i === 3 ? ico('book') : i === 2 ? ico('fit') : '') + names[i] + (i === 3 ? ' (' + saved.length + ')' : '') + '</button>').join('');
   $('#comp').setAttribute('aria-current', page === 4 ? 'page' : 'false');
   $('#comp').innerHTML = ico('compare') + 'Compare' + (pair.length ? ' (' + pair.length + ')' : '');
   const hero = $('.hero');
@@ -399,6 +399,112 @@ function head() {
   $('.tray').innerHTML = '<button onclick="go(4)">' + pair.length + ' of 2 selected</button><button class="primary" onclick="go(' +
     (pair.length === 2 ? 4 : 0) + ')">' + (pair.length === 2 ? 'Compare' : 'Pick another') + '</button><button aria-label="Clear selection" onclick="clearPair()">✕</button>';
   $('#footer-sources').href = '#' + country + '/sources';
+}
+
+function timelineFlag(c) {
+  if (c.country === 'us') {
+    const starRows = c.sortYear >= 1960 ? [6, 5, 6, 5, 6, 5, 6, 5, 6] :
+      c.sortYear >= 1959 ? Array(7).fill(7) : Array(8).fill(6);
+    const cantonHeight = 36 * 7 / 13;
+    const stripes = Array.from({
+      length: 13
+    }, (_, i) => '<rect y="' + (i * 36 / 13) + '" width="60" height="' + (36 / 13) + '" fill="' +
+      (i % 2 ? '#fff' : '#b22234') + '"/>').join('');
+    const star = (cx, cy) => '<polygon points="' + Array.from({
+      length: 10
+    }, (_, i) => {
+      const angle = i * Math.PI / 5 - Math.PI / 2;
+      const radius = i % 2 ? .45 : 1;
+      return (cx + Math.cos(angle) * radius) + ',' + (cy + Math.sin(angle) * radius);
+    }).join(' ') + '" fill="#fff"/>';
+    const stars = starRows.flatMap((count, row) => Array.from({
+      length: count
+    }, (_, col) => {
+      const x = count === 7 ? 2.2 + col * 3.5 : count === 6 ? 2.7 + col * 3.9 : 4.6 + col * 3.9;
+      return star(x, (row + .5) * cantonHeight / starRows.length);
+    })).join('');
+    return '<svg viewBox="0 0 60 36" aria-hidden="true">' + stripes +
+      '<rect width="25.5" height="' + cantonHeight + '" fill="#3c3b6e"/>' + stars + '</svg>';
+  }
+  if (c.country === 'su') {
+    return '<svg viewBox="0 0 60 36" aria-hidden="true"><rect width="60" height="36" fill="#c8102e"/>' +
+      '<path d="M14 3l2.4 5h5.4l-4.2 3.3 1.6 5.3-5.2-3.2-5.2 3.2 1.6-5.3L6.2 8h5.4z" fill="#f4d35e"/>' +
+      '<path d="M29 10h10v4H29zM32 7h4v10h-4zM29 22a8 8 0 0 0 13 5 9 9 0 0 1-12-2" fill="#f4d35e"/></svg>';
+  }
+  if (c.country === 'ca' && c.sortYear < 1965) {
+    return '<svg viewBox="0 0 60 36" aria-hidden="true"><rect width="60" height="36" fill="#c8102e"/>' +
+      '<rect width="24" height="18" fill="#fff"/><path d="M0 0l24 18M24 0L0 18" stroke="#c8102e" stroke-width="3"/>' +
+      '<path d="M12 0v18M0 9h24" stroke="#fff" stroke-width="5"/><path d="M12 0v18M0 9h24" stroke="#c8102e" stroke-width="2"/>' +
+      '<path d="M38 7h15v8c0 6-7.5 11-7.5 11S38 21 38 15z" fill="#fff"/>' +
+      '<path d="M43 10l1 1.5 1.5-1-0.5 2 1.5 1-2 0.3-0.5 2-1-1.5-1.5 1 0.5-2-1.5-1 2-0.3zM48 14l1 1.5 1.5-1-0.5 2 1.5 1-2 0.3-0.5 2-1-1.5-1.5 1 0.5-2-1.5-1 2-0.3z" fill="#c8102e"/></svg>';
+  }
+  if (c.country === 'de' && (c.service || '').includes('East Germany')) {
+    return '<svg viewBox="0 0 60 36" aria-hidden="true"><rect width="60" height="12" fill="#111"/>' +
+      '<rect y="12" width="60" height="12" fill="#d00"/><rect y="24" width="60" height="12" fill="#f4c542"/>' +
+      '<circle cx="30" cy="18" r="7" fill="#d8c28a"/><path d="M26 14h8v2h-8zM29 12h2v8h-2zM25 20l10-7m-8 7 7-2" stroke="#222" stroke-width="1.2"/></svg>';
+  }
+  if (c.country === 'it' && c.sortYear < 1946) {
+    return '<svg viewBox="0 0 60 36" aria-hidden="true"><rect width="20" height="36" fill="#009246"/>' +
+      '<rect x="40" width="20" height="36" fill="#ce2b37"/><path d="M25 8h10v13c0 5-5 8-5 8s-5-3-5-8z" fill="#fff" stroke="#b69a49" stroke-width="1"/>' +
+      '<path d="M30 11v13m-4-7h8" stroke="#ce2b37" stroke-width="1.5"/></svg>';
+  }
+  if (c.country === 'de' && (c.service || '').includes('wartime Germany')) {
+    return '<svg viewBox="0 0 60 36" aria-hidden="true"><rect width="60" height="12" fill="#111"/>' +
+      '<rect y="12" width="60" height="12" fill="#fff"/><rect y="24" width="60" height="12" fill="#c8102e"/></svg>';
+  }
+  return {
+    uk: '🇬🇧',
+    ca: '🇨🇦',
+    de: '🇩🇪',
+    au: '🇦🇺',
+    fr: '🇫🇷',
+    it: '🇮🇹',
+    jp: '🇯🇵'
+  }[c.country] || '';
+}
+
+function timelineFlagLabel(c) {
+  if (c.country === 'us') return (c.sortYear >= 1960 ? '50-star' : c.sortYear >= 1959 ? '49-star' : '48-star') + ' United States flag';
+  if (c.country === 'ca' && c.sortYear < 1965) return 'Canadian Red Ensign';
+  if (c.country === 'de' && (c.service || '').includes('East Germany')) return 'East German flag · simplified emblem';
+  if (c.country === 'de' && (c.service || '').includes('West Germany')) return 'West German flag';
+  if (c.country === 'de' && (c.service || '').includes('wartime Germany')) return 'Wartime German flag colours · emblem omitted';
+  if (c.country === 'it' && c.sortYear < 1946) return 'Kingdom of Italy flag · simplified arms';
+  return c.country === 'su' ? 'Soviet Union flag' : countries[c.country].name + ' flag';
+}
+
+function renderTimeline() {
+  const pool = scopedCoats().slice().sort((a, b) => a.sortYear - b.sortYear || a.i - b.i);
+  const decades = [...new Set(pool.map(c => Math.floor(c.sortYear / 10) * 10))].sort((a, b) => a - b);
+  const selectedDecade = decades.includes(Number(F.timelineDecade)) ? Number(F.timelineDecade) : '';
+  const visible = selectedDecade ? pool.filter(c => Math.floor(c.sortYear / 10) * 10 === selectedDecade) : pool;
+  const groups = [...new Set(visible.map(c => Math.floor(c.sortYear / 10) * 10))];
+
+  main.innerHTML = '<div class="bar"><div><h2>Coat timeline</h2><p class="sub">Chronological index · ' +
+    (country === 'all' ? 'all countries' : countries[country].name) + '</p></div>' +
+    '<select id="timeline-decade" aria-label="Filter timeline by decade"><option value="">All decades</option>' +
+    decades.map(year => '<option value="' + year + '" ' + (selectedDecade === year ? 'selected' : '') + '>' + year + 's</option>').join('') +
+    '</select></div><p class="scope-note">' + visible.length + ' catalog ' + (visible.length === 1 ? 'entry' : 'entries') +
+    '. Each coat opens its identification notes and sources. The date ranges are catalog descriptions; the decade grouping uses an approximate sorting year, not an exact production date.</p>' +
+    '<p class="timeline-note">Flag markers use selected period versions, including U.S. star counts and Canadian, German, and Italian variants; they do not reproduce every historic insignia. Photos show surviving-coat reference examples, not verified wartime or theatre scenes. No archival theatre photos are included without verified rights and identification.</p>' +
+    (groups.length ? '<div class="timeline">' + groups.map(decade => '<section class="timeline-period"><h3>' + decade +
+      's</h3><div class="timeline-list">' + visible.filter(c => Math.floor(c.sortYear / 10) * 10 === decade).map(c =>
+        '<article class="timeline-entry"><button class="timeline-photo" aria-label="Open ' + c.t + ' details">' +
+        img(c.pics[0], c.t + ' surviving-coat reference photograph') +
+        '</button><div class="timeline-copy"><div class="timeline-meta"><span class="timeline-flag" role="img" aria-label="' +
+        timelineFlagLabel(c) + '">' + timelineFlag(c) + '</span><span class="country-label">' + countryName(c) +
+        '</span><span class="meta">' + c.d + '</span></div>' +
+        '<h4><button class="bare" onclick="openCoat(' + c.i + ')">' + c.t + '</button></h4>' +
+        '<p>' + (c.service || c.b) + ' · ' + c.r + '</p><span class="timeline-era">' + c.e + '</span></div></article>'
+      ).join('') + '</div></section>').join('') + '</div>' :
+      '<div class="empty"><h3>No coats in this decade</h3><button onclick="F.timelineDecade=\'\';renderTimeline()">Show all decades</button></div>');
+  main.querySelector('#timeline-decade').onchange = event => {
+    F.timelineDecade = event.target.value;
+    renderTimeline();
+  };
+  main.querySelectorAll('.timeline-photo').forEach((button, index) => {
+    button.onclick = () => openCoat(visible[index].i);
+  });
 }
 
 function card(c) {
@@ -654,7 +760,7 @@ function sources() {
       '<p class="sub section">' + escapeHTML(c.marketNote) + '</p><button onclick="openCoat(' + c.i + ')">Inspect coat</button></div>').join('') + '</div>';
 }
 
-const routes = ['catalog', 'guide', 'fit', 'saved', 'compare', 'sources'];
+const routes = ['catalog', 'guide', 'fit', 'saved', 'compare', 'sources', 'timeline'];
 
 function go(n, reset = false, updateHistory = true, moveFocus = true) {
   if (!Number.isInteger(n) || !routes[n]) n = 0;
@@ -664,7 +770,7 @@ function go(n, reset = false, updateHistory = true, moveFocus = true) {
   const hash = '#' + country + '/' + routes[n];
   if (updateHistory && location.hash !== hash) history.pushState(null, '', hash);
   head();
-  [catalog, guide, fit, catalog, compare, sources][page]();
+  [catalog, guide, fit, catalog, compare, sources, renderTimeline][page]();
   document.title = names[page] + ' · ' + ([2, 3, 4].includes(page) ? 'All countries' : countries[country].name) + ' · Military Wool';
   if (moveFocus) main.focus({
     preventScroll: true

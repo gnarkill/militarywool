@@ -11,7 +11,7 @@ Open `index.html` in your browser. This is a plain HTML, CSS, and JavaScript web
 - `css/styles.css`: colors, typography, layouts, and responsive rules. The hero photo path is relative to this stylesheet (`../images/`).
 - `js/catalog.js`: photo paths and credits, original market references, and all 48 coat records across nine countries. Photo paths are relative to the HTML page (`images/`).
 - `js/identification.js`: U.S. stamp and label photographs, period sizing explanations, trouser notes, and source links. Loaded before `app.js`.
-- `js/app.js`: country navigation, filters, identification guides, saved coats, comparison, fit tools, and browser storage.
+- `js/app.js`: country navigation, filters, chronological timeline, identification guides, saved coats, comparison, fit tools, and browser storage.
 - `images/`: 126 catalog photographs and the original hero photograph, with five larger photographs resized/recompressed for web delivery. A tiny dropdown arrow remains inline in the CSS.
 
 Load `catalog.js` before `app.js`, after the page markup, as shown in the HTML. These are ordinary scripts, so they work when opening the HTML directly from disk.
@@ -28,9 +28,11 @@ Country labels and introductions live in `countries`; visual guide comparisons l
 
 ## Navigation and saved information
 
-Country tabs scope the catalog, ID guide, and sources. “All countries” combines the collection. Saved coats, comparison choices, fit measurements, units, and seller-message drafts are shared across countries and saved in this browser. They do not sync between devices. The fixed targets and field notes are presented as “Reference profile No. 01.” The original measurements remain visible as an anonymous reference case; relabeling does not remove them. The checker compares listings with that profile, not with a visitor’s body.
+Country tabs scope the catalog, timeline, ID guide, and sources. “All countries” combines the collection. Saved coats, comparison choices, fit measurements, units, and seller-message drafts are shared across countries and saved in this browser. They do not sync between devices. The fixed targets and field notes are presented as “Reference profile No. 01.” The original measurements remain visible as an anonymous reference case; relabeling does not remove them. The checker compares listings with that profile, not with a visitor’s body.
 
-Addresses such as `#uk/catalog`, `#all/guide`, and `#fr/sources` preserve the country and section. Sections are `catalog`, `guide`, `fit`, `saved`, `compare`, and `sources`. Legacy links such as `#fit` still work with the U.S. context.
+Addresses such as `#uk/catalog`, `#all/guide`, and `#fr/sources` preserve the country and section. Sections are `catalog`, `timeline`, `guide`, `fit`, `saved`, `compare`, and `sources`. Legacy links such as `#fit` still work with the U.S. context.
+
+The timeline groups entries by approximate sorting decade and can be scoped using the country tabs. It displays each record's own date wording and opens the existing coat details. A sorting year is not an exact production date. Flag markers include selected period variants (such as U.S. star counts and Canadian, German, and Italian flags), but this is not an exhaustive historical flag guide. Timeline photographs are surviving-coat references, not verified photos of coats in wartime theatres. No archival theatre photos are included without verified rights and garment identification.
 
 Browser storage is local to the origin. Switching from local files to a hosted site starts a separate storage area. File-URL storage behavior varies by browser, so the move from Quartermaster.html to index.html may also start a fresh area. Existing storage keys and coat IDs are unchanged. Saving failures display a notice.
 
