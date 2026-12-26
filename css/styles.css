@@ -1156,9 +1156,10 @@ header { justify-content: space-between; }
 .reference-fallback svg { height: 32px; width: 28px; }
 .sale-list { display: grid; gap: 14px; }
 .sale-card { display: grid; grid-template-columns: 140px minmax(0, 1fr); border: 1px solid var(--line); border-radius: 4px; background: #fffefa; overflow: hidden; }
-.sale-visual { min-width: 0; min-height: 150px; background: #eae8df; }
-.sale-visual img { display: block; width: 100%; height: 100%; min-height: 150px; object-fit: cover; }
+.sale-visual { display: flex; min-width: 0; min-height: 170px; flex-direction: column; align-items: center; justify-content: center; gap: 4px; background: #eae8df; }
+.sale-visual img { display: block; width: 100%; height: 140px; min-height: 140px; object-fit: contain; }
 .sale-photo-placeholder { display: flex; height: 100%; min-height: 150px; align-items: center; justify-content: center; padding: 12px; color: #62665b; text-align: center; font-size: 12px; }
+.sale-photo-caption { padding: 0 4px 4px; color: #62665b; text-align: center; font-size: 10px; line-height: 1.25; }
 .sale-copy { min-width: 0; padding: 14px 16px; }
 .sale-copy h4 { margin: 8px 0; font: bold 18px Georgia, serif; }
 .sale-copy p { margin: 7px 0; font-size: 14px; line-height: 1.55; overflow-wrap: anywhere; }
@@ -1169,7 +1170,8 @@ header { justify-content: space-between; }
 .archive-sales { margin-top: 22px; }
 @media (max-width: 480px) {
  .sale-card { grid-template-columns: 90px minmax(0, 1fr); }
- .sale-visual, .sale-visual img, .sale-photo-placeholder { min-height: 130px; }
+ .sale-visual, .sale-photo-placeholder { min-height: 130px; }
+ .sale-visual img { height: 105px; min-height: 105px; }
  .sale-copy { padding: 11px; }
  .sale-copy h4 { font-size: 16px; }
 }

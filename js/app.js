@@ -489,13 +489,15 @@ function saleSummary(records) {
 function saleCard(s, includeCoat = false) {
   const c = coats[s.coatId];
   const visual = s.image ?
-    '<img src="' + escapeHTML(s.image) + '" alt="' + escapeHTML(s.title + ' sold listing photograph') +
+    '<img src="' + escapeHTML(s.image) + '" alt="' + escapeHTML(s.imageAlt || s.title + ' reference image') +
       '" loading="lazy" decoding="async">' :
     '<div class="sale-photo-placeholder" role="img" aria-label="Sale photograph not included">Photo not included</div>';
+  const caption = s.imageCaption ?
+    '<span class="sale-photo-caption">' + escapeHTML(s.imageCaption) + '</span>' : '';
   const relationship = s.match === 'exact' ?
     'Exact pattern' :
     'Related example · exact pattern not confirmed';
-  return '<article class="sale-card"><div class="sale-visual">' + visual + '</div><div class="sale-copy">' +
+  return '<article class="sale-card"><div class="sale-visual">' + visual + caption + '</div><div class="sale-copy">' +
     '<div class="sale-meta"><span>' + escapeHTML(saleDate(s)) + '</span><span>' + escapeHTML(relationship) + '</span></div>' +
     '<h4>' + escapeHTML(s.title) + '</h4>' +
     (includeCoat ? '<p class="sale-coat">' + escapeHTML(c.countryName) + ' · <button class="bare" onclick="openCoat(' +
@@ -522,7 +524,7 @@ function salesArchive() {
   const related = records.length - exact;
   main.innerHTML = '<h2>' + (country === 'all' ? 'Sales archive' : countries[country].name + ' · sales archive') +
     '</h2><div class="panel"><p>Completed sales with an explicit realized price are recorded here. Exact pattern matches and related examples are kept separate; asking prices, undisclosed offers, and listings without a confirmed sale price are excluded.</p>' +
-    '<p>Archive photos are not copied from auction listings without permission. The photo placeholder means no sale image is included; the source link opens the original listing.</p>' +
+    '<p>Illustrative images are placeholders, not photographs of the sold items. Auction listing photos are not copied here without permission; use each source link to view the original listing.</p>' +
     '<p><b>' + records.length + ' verified sale' + (records.length === 1 ? '' : 's') + '</b> · ' + exact +
     ' exact pattern' + (exact === 1 ? '' : 's') + ' · ' + related + ' related example' + (related === 1 ? '' : 's') + '.</p></div>' +
     (records.length ? '<div class="sale-list archive-sales">' + records.map(s => saleCard(s, true)).join('') + '</div>' :
