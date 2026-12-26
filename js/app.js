@@ -86,6 +86,79 @@ const countries = {
     note: 'Type 98 and late-war Type 3 marked army coats. Compare the issue stamps, cloth and fastenings on each surviving example.'
   }
 };
+const heroPhotos = {
+  us: {
+    image: '../images/hero-1.jpg',
+    source: 'https://www.history.navy.mil/research/histories/ship-histories/danfs/t/the-sullivans-dd-537-i.html',
+    credit: 'The Sullivan brothers · U.S. Navy',
+    description: 'The Sullivan brothers serving in the U.S. Navy.'
+  },
+  uk: {
+    image: '../images/hero-uk.jpg',
+    position: '58%',
+    source: 'https://commons.wikimedia.org/wiki/File:The_British_Army_in_Normandy_1944_B5289.jpg',
+    credit: 'Sgt Christie · No. 5 Army Film & Photographic Unit / IWM',
+    license: 'Public domain',
+    description: 'Gordon Highlanders advance into Benouville, Normandy, 9 June 1944.'
+  },
+  ca: {
+    image: '../images/hero-ca.jpg',
+    position: '52%',
+    source: 'https://commons.wikimedia.org/wiki/File:Canadian_Forces_in_Normandy,_1944_B5301.jpg',
+    credit: 'Capt Knight · No. 5 Army Film & Photographic Unit / IWM',
+    license: 'Public domain',
+    description: 'Major Evan Shelly of Toronto greeting a French child in Normandy, 1944.'
+  },
+  de: {
+    image: '../images/hero-de.jpg',
+    position: '48%',
+    source: 'https://commons.wikimedia.org/wiki/File:Group_of_three_German_soldiers_in_S%C3%B8rfold_during_World_War_II.jpg',
+    credit: 'Lyder Kvantoland / Nordland Museum',
+    license: 'CC BY-SA 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
+    description: 'Three German mountain troops in Sørfold during World War II.'
+  },
+  su: {
+    image: '../images/hero-su.jpg',
+    position: '60%',
+    source: 'https://commons.wikimedia.org/wiki/File:Soldiers_of_the_Red_Army_entering_the_territory_of_the_Lithuanian_Soviet_Socialist_Republic_in_July_1944.jpg',
+    credit: 'Unknown photographer · source via lrytas.lt',
+    license: 'Public domain',
+    description: 'Red Army soldiers entering the Lithuanian SSR in July 1944.'
+  },
+  au: {
+    image: '../images/hero-au.jpg',
+    position: '40%',
+    source: 'https://commons.wikimedia.org/wiki/File:Tobruk_trenches.jpg',
+    credit: 'Lt Smith · No. 1 Army Film & Photographic Unit / IWM',
+    license: 'Public domain',
+    description: 'Australian troops in the Tobruk perimeter, 13 August 1941.'
+  },
+  fr: {
+    image: '../images/hero-fr.jpg',
+    position: '66%',
+    source: 'https://commons.wikimedia.org/wiki/File:Crowds_of_French_patriots_line_the_Champs_Elysees.jpg',
+    credit: 'Jack Downey · U.S. Office of War Information',
+    license: 'Public domain',
+    description: 'Free French tanks pass through Paris after its liberation, 26 August 1944.'
+  },
+  it: {
+    image: '../images/hero-it.jpg',
+    position: '52%',
+    source: 'https://commons.wikimedia.org/wiki/File:Gromalia_prisoner_of_war_camp.jpg',
+    credit: 'Lt Whicker · No. 2 Army Film & Photographic Unit / IWM',
+    license: 'Public domain',
+    description: 'German and Italian prisoners at Gromalia camp after the fall of Tunis, 12 May 1943.'
+  },
+  jp: {
+    image: '../images/hero-jp.jpg',
+    position: '70%',
+    source: 'https://commons.wikimedia.org/wiki/File:GuadAoba.jpg',
+    credit: 'Japanese troops at Guadalcanal · photographer unknown',
+    license: 'Public domain',
+    description: 'Japanese troops of the Aoba Regiment landing at Guadalcanal in September 1942.'
+  }
+};
 let country = 'us';
 const escapeHTML = value => String(value).replace(/[&<>"']/g, c => ({
   '&': '&amp;',
@@ -394,7 +467,28 @@ function head() {
   $('.hero h1').textContent = countries[country].heading;
   $('.hero .eyebrow').textContent = (country === 'all' ? 'Nine countries' : countries[country].name) + ' / 1935–1980';
   $('.hero .inner p').textContent = countries[country].note;
-  $('.credit').hidden = country !== 'us';
+  const photo = heroPhotos[country] || heroPhotos.us;
+  hero.style.setProperty('--hero-image', 'url("' + photo.image + '")');
+  hero.style.setProperty('--hero-position', photo.position || '16%');
+  const creditSource = $('.credit-source');
+  creditSource.href = photo.source;
+  creditSource.textContent = photo.credit;
+  creditSource.setAttribute('aria-label', 'Photo credit: ' + photo.credit + '. ' + photo.description);
+  const creditLicense = $('.credit-license');
+  creditLicense.replaceChildren();
+  if (photo.licenseUrl) {
+    const licenseLink = document.createElement('a');
+    licenseLink.href = photo.licenseUrl;
+    licenseLink.target = '_blank';
+    licenseLink.rel = 'noreferrer';
+    licenseLink.textContent = photo.license;
+    creditLicense.append(licenseLink);
+  } else {
+    creditLicense.textContent = photo.license || '';
+  }
+  creditLicense.hidden = !photo.license;
+  $('.credit-divider').hidden = !photo.license;
+  $('.credit').hidden = !photo.source;
   $('.tray').hidden = !pair.length || page === 4;
   $('.tray').innerHTML = '<button onclick="go(4)">' + pair.length + ' of 2 selected</button><button class="primary" onclick="go(' +
     (pair.length === 2 ? 4 : 0) + ')">' + (pair.length === 2 ? 'Compare' : 'Pick another') + '</button><button aria-label="Clear selection" onclick="clearPair()">✕</button>';

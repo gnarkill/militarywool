@@ -12,7 +12,7 @@ Open `index.html` in your browser. This is a plain HTML, CSS, and JavaScript web
 - `js/catalog.js`: photo paths and credits, original market references, and all 48 coat records across nine countries. Photo paths are relative to the HTML page (`images/`).
 - `js/identification.js`: U.S. stamp and label photographs, period sizing explanations, trouser notes, and source links. Loaded before `app.js`.
 - `js/app.js`: country navigation, filters, chronological timeline, identification guides, saved coats, comparison, fit tools, and browser storage.
-- `images/`: 126 catalog photographs and the original hero photograph, with five larger photographs resized/recompressed for web delivery. A tiny dropdown arrow remains inline in the CSS.
+- `images/`: catalog photographs, the original U.S. hero, and eight country-specific period hero photographs. Larger images are resized/recompressed for web delivery.
 
 Load `catalog.js` before `app.js`, after the page markup, as shown in the HTML. These are ordinary scripts, so they work when opening the HTML directly from disk.
 
@@ -24,7 +24,7 @@ Each coat needs a unique numeric `coatId`. Keep existing IDs unchanged because b
 
 Price ranges use an en dash, such as `65–150`. Use `null` when no reliable USD range is established; those entries show “Check listings” and are excluded from numeric budget limits. New entries have `sources` and `marketNote` fields. The selection is curated, not exhaustive; dealer attributions and era groupings do not establish combat use.
 
-Country labels and introductions live in `countries`; visual guide comparisons live in `guidePairs`. The original U.S. guide and sources remain in `usGuide()` and `usSources()`.
+Country labels and introductions live in `countries`; visual guide comparisons live in `guidePairs`. Country hero images, crop positions, and source/license credits live in `heroPhotos` in `js/app.js`; “All countries” intentionally falls back to the U.S. hero. Keep those credits synchronized with `docs/image-rights.csv`. The original U.S. guide and sources remain in `usGuide()` and `usSources()`.
 
 ## Navigation and saved information
 
@@ -32,7 +32,7 @@ Country tabs scope the catalog, timeline, ID guide, and sources. “All countrie
 
 Addresses such as `#uk/catalog`, `#all/guide`, and `#fr/sources` preserve the country and section. Sections are `catalog`, `timeline`, `guide`, `fit`, `saved`, `compare`, and `sources`. Legacy links such as `#fit` still work with the U.S. context.
 
-The timeline groups entries by approximate sorting decade and can be scoped using the country tabs. It displays each record's own date wording and opens the existing coat details. A sorting year is not an exact production date. Flag markers include selected period variants (such as U.S. star counts and Canadian, German, and Italian flags), but this is not an exhaustive historical flag guide. Timeline photographs are surviving-coat references, not verified photos of coats in wartime theatres. No archival theatre photos are included without verified rights and garment identification.
+The timeline groups entries by approximate sorting decade and can be scoped using the country tabs. It displays each record's own date wording and opens the existing coat details. A sorting year is not an exact production date. Flag markers include selected period variants (such as U.S. star counts and Canadian, German, and Italian flags), but this is not an exhaustive historical flag guide. Timeline photographs are surviving-coat references, not verified photos of coats in wartime theatres. Country hero photographs provide period context and do not prove a catalog coat's exact pattern or combat use; their source and license records are in `docs/image-rights.csv`.
 
 Browser storage is local to the origin. Switching from local files to a hosted site starts a separate storage area. File-URL storage behavior varies by browser, so the move from Quartermaster.html to index.html may also start a fresh area. Existing storage keys and coat IDs are unchanged. Saving failures display a notice.
 
@@ -40,9 +40,9 @@ Browser storage is local to the origin. Switching from local files to a hosted s
 
 To share or deploy the site, include `index.html`, the optional `Quartermaster.html` compatibility entry, and all three folders (`css`, `js`, and `images`), preserving their relative locations. Sending only the HTML no longer includes the whole website. You can ZIP the project folder.
 
-The pre-launch checks cover JavaScript syntax, all country views and galleries in a simulated DOM, profile fit verdicts, unit conversion, local asset references, and the compatibility redirect. Live browser layout checks remain outstanding because browser access was unavailable in the editing session.
+The pre-launch checks cover JavaScript syntax, all country views and galleries in a simulated DOM, profile fit verdicts, unit conversion, local asset references, and the compatibility redirect. Country hero switching, attribution, and local image loading were checked in the browser; broader responsive layout checks remain outstanding.
 
-The image folder is approximately 14.7 MB, reduced from 19.6 MB (about 25%). Five large JPEGs were resized to a maximum dimension of 1600 pixels and/or recompressed; smaller originals were retained where recompression would not save space. Source credits remain unchanged.
+The image folder is approximately 18 MB, including the eight country hero photographs. The hero images were recompressed and downscaled to a maximum dimension of 1600 pixels where needed. Source and license records are maintained in `docs/image-rights.csv`.
 
 
 
