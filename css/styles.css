@@ -1102,3 +1102,12 @@ header { justify-content: space-between; }
 .marking-details td, .marking-details th { white-space: normal; min-width: 130px; }
 .marking-details td { min-width: 210px; }
 @media (max-width: 640px) { .marking-figure img { height: 260px; } }
+
+/* External galleries use text links, keeping the local image payload unchanged. */
+.reference-list { list-style: none; padding: 0; margin: 18px 0; display: grid; gap: 12px; }
+.reference-card { border: 1px solid var(--line); padding: 16px; border-radius: 3px; min-width: 0; }
+.reference-card h4 { margin: 8px 0; }
+.reference-card p { font-size: 14px; line-height: 1.6; margin: 8px 0; }
+.reference-card a, .reference-search a { overflow-wrap: anywhere; }
+.reference-search { border-top: 1px solid var(--line); margin-top: 20px; padding-top: 16px; }
+.reference-search .actions { flex-wrap: wrap; gap: 16px; }

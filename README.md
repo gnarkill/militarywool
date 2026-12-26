@@ -46,3 +46,9 @@ The image folder is approximately 14.7 MB, reduced from 19.6 MB (about 25%). Fiv
 
 
 The ID-guide draft adds Marine and Army marking examples. Numeric Marine sizing is explained cautiously, without an unsupported modern conversion chart. The photo permissions inventory includes the four additional reference photographs; they are not cleared merely by crediting their sources.
+
+## External photo references
+
+Every coat detail includes “More photos & references.” The section gathers and deduplicates existing photo-credit pages and research sources, keeping the images hosted locally unchanged. It also offers clearly labeled, uncurated image and museum searches. External links open in a new tab. Historical source URLs are reused, not guaranteed to remain available or to contain additional photographs.
+
+For an additional curated link, add an `externalReferences` array to the coat record in `js/catalog.js`. Each entry accepts `url`, `label`, `note`, and `relationship` (for example, `Related variant` or `Pattern reference`). Explain what differs when linking a related pattern. Only claim an exact pattern match after checking the source; external links do not authenticate the pictured garment.

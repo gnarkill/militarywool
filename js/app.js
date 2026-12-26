@@ -482,8 +482,59 @@ function openCoat(i) {
   dlg.scrollTop = 0;
 }
 
+// Reuse credited photo pages instead of downloading or hotlinking more images.
+// Optional externalReferences entries: {url, label, note, relationship}.
+// relationship is descriptive: e.g. "Related variant" or "Pattern reference".
+function coatReferences(c) {
+  const items = new Map();
+  const add = (raw, label, note, relationship, photo = false) => {
+    let url;
+    try {
+      url = new URL(raw);
+      if (!['https:', 'http:'].includes(url.protocol)) return;
+    } catch { return; }
+    url.hash = '';
+    for (const key of [...url.searchParams.keys()]) {
+      if (/^(utm_|itmmeta|itmprp|_skw|mkcid|mkevt|mkrid|campid|toolid|customid|google_free_listing_action|chn)/i.test(key)) url.searchParams.delete(key);
+    }
+    if (url.hostname.endsWith('ebay.com') && url.pathname.startsWith('/itm/')) url.search = '';
+    // Shopify variant IDs usually point to the same photograph gallery.
+    url.searchParams.delete('variant');
+    const key = url.href.replace(/\/$/, '');
+    const existing = items.get(key);
+    if (existing) {
+      existing.photo = existing.photo || photo;
+      if (label) existing.label = label;
+      if (note) existing.note = note;
+      if (relationship) existing.relationship = relationship;
+      return;
+    }
+    items.set(key, {url: url.href, host: url.hostname.replace(/^www\./, ''), label, note, relationship, photo});
+  };
+  c.pics.forEach(key => add(photos[key][1], '', '', '', true));
+  (c.sources || []).forEach(s => add(s.url, s.label, s.note || '', s.relationship || ''));
+  (c.externalReferences || []).forEach(s => add(s.url, s.label, s.note || '', s.relationship || 'Additional reference'));
+  return [...items.values()];
+}
+
 function sourceLinks(c) {
-  return c.sources ? '<div class="source-links"><h4>Reference evidence</h4>' + c.sources.map(s => '<p>' + link(s.url, escapeHTML(s.label)) + '</p>').join('') + '</div>' : '';
+  const refs = coatReferences(c);
+  const cards = refs.map(r => {
+    const museum = ['awm.gov.au', 'collection.powerhouse.com.au', 'mpmuseum.org'].includes(r.host);
+    const kind = r.relationship || (museum ? 'Museum reference' : r.photo ? 'Catalog photo source' : 'Reference page');
+    const description = r.note || (r.photo ? 'Open the source page for this catalog’s photograph(s), their context and any additional views available there.' : 'Read the linked description and inspect any photographs provided by the source.');
+    const title = r.label || (museum ? 'View museum example' : 'View reference gallery');
+    return '<li class="reference-card"><small>' + escapeHTML(kind) + '</small><h4>' +
+      link(r.url, escapeHTML(title) + ' ↗') + '</h4><p>' + escapeHTML(description) +
+      '</p><span class="sub">' + escapeHTML(r.host) + ' · Opens in a new tab</span></li>';
+  }).join('');
+  const query = encodeURIComponent(c.q);
+  return '<section class="source-links more-references" aria-label="More photos and references"><h3>More photos & references</h3>' +
+    '<p class="sub">Explore the credited examples without leaving your place in the catalog. Sources may show other sizes, altered garments or related variants; compare the pattern and dating notes. Older listings may no longer be available.</p>' +
+    '<ul class="reference-list">' + cards + '</ul><div class="reference-search"><h4>Find more examples</h4><p class="sub">Search results are not curated or authenticated; they can include reproductions and different patterns.</p><div class="actions">' +
+    link('https://www.google.com/search?tbm=isch&q=' + query, 'Search reference images ↗') +
+    link('https://www.google.com/search?q=' + query + '%20museum%20collection', 'Search museum collections ↗') +
+    '</div><p class="sub">External searches and reference pages open in a new tab.</p></div></section>';
 }
 
 function compare() {
