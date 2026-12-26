@@ -1,7 +1,7 @@
 const $ = s => document.querySelector(s),
   main = $('main'),
   dlg = $('dialog'),
-  names = ['Catalog', 'ID guide', 'Fit reference', 'Saved', 'Compare', 'Sources & price notes', 'Timeline', 'About']
+  names = ['Catalog', 'ID guide', 'Fit reference', 'Saved', 'Compare', 'Sources & price notes', 'Timeline', 'About', 'Sales archive']
 const icons = {
   book: 'M5 3h14v18l-7-5-7 5z',
   compare: 'M9 4H3v16h6zM15 4h6v16h-6z',
@@ -443,11 +443,98 @@ function usSources() {
     examples.map(([i, j, n]) => '<p>' + link(urls[i][j], n) + '</p>').join('') + '</div></div>'
 }
 
+function saleDate(s) {
+  return new Date(s.date + 'T00:00:00Z').toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    timeZone: 'UTC'
+  });
+}
+
+function salePrice(s) {
+  return new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: s.currency,
+    maximumFractionDigits: 2
+  }).format(s.amount);
+}
+
+function saleSummary(records) {
+  const exact = records.filter(s => s.status === 'confirmed' && s.match === 'exact');
+  const currencies = [...new Set(exact.map(s => s.currency))];
+  if (exact.length < 3 || currencies.length !== 1) {
+    return '<p class="sale-summary sub">' +
+      (exact.length ?
+        exact.length + ' verified exact-pattern sale' + (exact.length === 1 ? '' : 's') +
+          ' in the archive; this sample is too small to establish a price range.' :
+        'No verified exact-pattern sales are in the archive yet. Related examples are not used to estimate a range.') +
+      '</p>';
+  }
+  const amounts = exact.map(s => s.amount).sort((a, b) => a - b);
+  const middle = Math.floor(amounts.length / 2);
+  const median = amounts.length % 2 ? amounts[middle] : (amounts[middle - 1] + amounts[middle]) / 2;
+  const byDate = [...exact].sort((a, b) => a.date.localeCompare(b.date));
+  const currency = currencies[0];
+  const format = value => new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency,
+    maximumFractionDigits: 2
+  }).format(value);
+  return '<p class="sale-summary sub">Median realized price ' + format(median) + ' · range ' +
+    format(amounts[0]) + '–' + format(amounts[amounts.length - 1]) + ' across ' + exact.length +
+    ' exact-pattern sales, ' + saleDate(byDate[0]) + '–' + saleDate(byDate[byDate.length - 1]) + '.</p>';
+}
+
+function saleCard(s, includeCoat = false) {
+  const c = coats[s.coatId];
+  const visual = s.image ?
+    '<img src="' + escapeHTML(s.image) + '" alt="' + escapeHTML(s.title + ' sold listing photograph') +
+      '" loading="lazy" decoding="async">' :
+    '<div class="sale-photo-placeholder" role="img" aria-label="Sale photograph not included">Photo not included</div>';
+  const relationship = s.match === 'exact' ?
+    'Exact pattern' :
+    'Related example · exact pattern not confirmed';
+  return '<article class="sale-card"><div class="sale-visual">' + visual + '</div><div class="sale-copy">' +
+    '<div class="sale-meta"><span>' + escapeHTML(saleDate(s)) + '</span><span>' + escapeHTML(relationship) + '</span></div>' +
+    '<h4>' + escapeHTML(s.title) + '</h4>' +
+    (includeCoat ? '<p class="sale-coat">' + escapeHTML(c.countryName) + ' · <button class="bare" onclick="openCoat(' +
+      c.i + ')">' + escapeHTML(c.t) + '</button></p>' : '') +
+    '<p class="sale-realized"><b>' + escapeHTML(salePrice(s)) + '</b> realized · ' + escapeHTML(s.source) + '</p>' +
+    (s.notes ? '<p>' + escapeHTML(s.notes) + '</p>' : '') +
+    '<p>' + link(s.url, 'View original sold listing') + '</p></div></article>';
+}
+
+function coatSales(c) {
+  const records = sales.filter(s => s.status === 'confirmed' && s.coatId === c.i)
+    .sort((a, b) => b.date.localeCompare(a.date));
+  if (!records.length) return '';
+  return '<section class="coat-sales section" aria-labelledby="coat-sales-title"><h3 id="coat-sales-title">Recent sold examples</h3>' +
+    saleSummary(records) + '<div class="sale-list">' + records.map(s => saleCard(s)).join('') + '</div></section>';
+}
+
+function salesArchive() {
+  const records = sales.filter(s => s.status === 'confirmed' &&
+    Object.hasOwn(coats, s.coatId) &&
+    (country === 'all' || coats[s.coatId].country === country))
+    .sort((a, b) => b.date.localeCompare(a.date));
+  const exact = records.filter(s => s.match === 'exact').length;
+  const related = records.length - exact;
+  main.innerHTML = '<h2>' + (country === 'all' ? 'Sales archive' : countries[country].name + ' · sales archive') +
+    '</h2><div class="panel"><p>Completed sales with an explicit realized price are recorded here. Exact pattern matches and related examples are kept separate; asking prices, undisclosed offers, and listings without a confirmed sale price are excluded.</p>' +
+    '<p>Archive photos are not copied from auction listings without permission. The photo placeholder means no sale image is included; the source link opens the original listing.</p>' +
+    '<p><b>' + records.length + ' verified sale' + (records.length === 1 ? '' : 's') + '</b> · ' + exact +
+    ' exact pattern' + (exact === 1 ? '' : 's') + ' · ' + related + ' related example' + (related === 1 ? '' : 's') + '.</p></div>' +
+    (records.length ? '<div class="sale-list archive-sales">' + records.map(s => saleCard(s, true)).join('') + '</div>' :
+      '<div class="empty"><h3>No verified sales in this collection yet</h3><p>Choose All countries to see every archived record.</p>' +
+      '<button onclick="setCountry(\'all\')">Browse all countries</button></div>');
+}
+
 function setCountry(code) {
   if (!Object.hasOwn(countries, code)) return;
   country = code;
   F = {};
-  go([0, 1, 5, 6].includes(page) ? page : 0);
+  go([0, 1, 5, 6, 8].includes(page) ? page : 0);
 }
 
 function head() {
@@ -456,7 +543,7 @@ function head() {
     return '<a href="#' + code + '/catalog" ' + (country === code ? 'aria-current="page" class="active"' : '') +
       ' onclick="setCountry(\'' + code + '\');return false">' + c.name + '<span>' + count + '</span></a>';
   }).join('');
-  $('#section-nav').innerHTML = [0, 6, 1, 2, 3].map(i =>
+  $('#section-nav').innerHTML = [0, 6, 1, 2, 3, 8].map(i =>
     '<button class="' + (page === i ? 'active' : '') + '" ' + (page === i ? 'aria-current="page"' : '') + ' onclick="go(' + i + ')">' +
     (i === 3 ? ico('book') : i === 2 ? ico('fit') : '') + names[i] + (i === 3 ? ' (' + saved.length + ')' : '') + '</button>').join('');
   $('#comp').setAttribute('aria-current', page === 4 ? 'page' : 'false');
@@ -662,10 +749,11 @@ function results() {
 function photo(j) {
   const c = coats[current],
     f = c.pics[j],
-    url = photos[f][1];
+    url = photos[f][1],
+    credit = photos[f][2] || 'Photo source · ' + new URL(url).hostname.replace('www.', '');
   $('#gallery').innerHTML = '<button class="big" aria-label="Toggle photo size" onclick="this.classList.toggle(\'zoom\')">' + img(f, c.t + ' reference ' + (j + 1)) +
     '</button><div class="thumbs">' + c.pics.map((v, k) => '<button aria-label="View photo ' + (k + 1) + '" aria-pressed="' + (j === k) + '" onclick="photo(' + k + ')" class="' + (j === k ? 'current' : '') + '">' + img(v, 'Photo ' + (k + 1)) + '</button>').join('') +
-    '</div><div class="sub">' + (j + 1) + ' / ' + c.pics.length + ' · ' + link(url, 'Photo source · ' + new URL(url).hostname.replace('www.', '')) +
+    '</div><div class="sub">' + (j + 1) + ' / ' + c.pics.length + ' · ' + link(url, credit) +
     '<p>Reference photographs may show different surviving examples. Read the dating notes and the linked source.</p></div>';
 }
 
@@ -680,6 +768,7 @@ function openCoat(i) {
     (c.p ? 'Estimated USD shopping range' + (c.limitedEvidence ? ' · Limited evidence' : '') : 'No USD buying range established') +
     ' · <a href="#' + country + '/sources" onclick="go(5);return false">Price notes</a></div>' +
     (c.marketNote ? '<p class="sub section">' + escapeHTML(c.marketNote) + '</p>' : '') +
+    coatSales(c) +
     '<div class="actions">' + listing(c) + listing(c, true) + '</div>' + sourceLinks(c) +
     '<p class="sub section">Search terms: ' + c.q + '</p></article></div>';
   photo(0);
@@ -880,7 +969,7 @@ function about() {
   </article>`;
 }
 
-const routes = ['catalog', 'guide', 'fit', 'saved', 'compare', 'sources', 'timeline', 'about'];
+const routes = ['catalog', 'guide', 'fit', 'saved', 'compare', 'sources', 'timeline', 'about', 'sales'];
 
 function go(n, reset = false, updateHistory = true, moveFocus = true) {
   if (!Number.isInteger(n) || !routes[n]) n = 0;
@@ -890,7 +979,7 @@ function go(n, reset = false, updateHistory = true, moveFocus = true) {
   const hash = '#' + country + '/' + routes[n];
   if (updateHistory && location.hash !== hash) history.pushState(null, '', hash);
   head();
-  [catalog, guide, fit, catalog, compare, sources, renderTimeline, about][page]();
+  [catalog, guide, fit, catalog, compare, sources, renderTimeline, about, salesArchive][page]();
   document.title = page === 7 ? 'About · Military Wool' : names[page] + ' · ' + ([2, 3, 4].includes(page) ? 'All countries' : countries[country].name) + ' · Military Wool';
   if (moveFocus) main.focus({
     preventScroll: true

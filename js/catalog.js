@@ -1,4 +1,4 @@
-// Photo paths are relative to index.html. Source credits remain with each photo.
+// Photo paths are relative to index.html. Source URLs and optional visible credits remain with each photo.
 const photos = {
   "19_0": [
     "images/19_0.jpg",
@@ -404,6 +404,16 @@ const photos = {
     "images/dem40_0.jpg",
     "https://www.1944militaria.com/Original_German_WWII_M40_EM_Greatcoat_p/orm40gtct2.htm"
   ],
+  "dekm40km_0": [
+    "images/dekm40km_0.png",
+    "https://www.lux-military-antiques.com/en/p/m40-kriegsmarine-coastal-artillery-greatcoat.htm",
+    "Lux Military Antiques · used with permission"
+  ],
+  "dekm40km_1": [
+    "images/dekm40km_1.png",
+    "https://www.lux-military-antiques.com/en/p/m40-kriegsmarine-coastal-artillery-greatcoat.htm",
+    "Lux Military Antiques · used with permission"
+  ],
   "debw_0": [
     "images/debw_0.png",
     "https://www.armyandoutdoors.co.nz/products/west-german-1960s-wool-greatcoat-small"
@@ -439,6 +449,16 @@ const photos = {
   "auww2_0": [
     "images/auww2_0.jpg",
     "https://www.awm.gov.au/collection/C1029613"
+  ],
+  "auww2army_0": [
+    "images/auww2army_0.jpg",
+    "https://web.archive.org/web/20221020222802/https://collections.museumsvictoria.com.au/items/709627",
+    "Photo by Sandra Morrow / Museums Victoria · CC BY 4.0"
+  ],
+  "auww2army_1": [
+    "images/auww2army_1.jpg",
+    "https://web.archive.org/web/20221020222802/https://collections.museumsvictoria.com.au/items/709627",
+    "Photo by Sandra Morrow / Museums Victoria · CC BY 4.0"
   ],
   "au1951_0": [
     "images/au1951_0.jpg",
@@ -1367,6 +1387,39 @@ const urls = [
     "marketNote": "No reliable USD buying range established. Compare recent sold examples of the same period, size and condition."
   },
   {
+    "coatId": 124,
+    "country": "de",
+    "sortYear": 1940,
+    "materialCategory": "shell",
+    "limitedEvidence": true,
+    "photos": "dekm40km_0 dekm40km_1",
+    "branch": "Navy",
+    "era": "WWII",
+    "dates": "M1940 pattern",
+    "title": "Coastal-artillery M40 greatcoat",
+    "role": "Other ranks",
+    "material": "Field-grey wool · fur lining",
+    "price": null,
+    "style": "Overcoat",
+    "identification": "IWM describes its M1940 coat as field-grey wool with matte-grey fouled-anchor buttons, a rear half-belt and heavy fur lining. Lux's separate sold example shows coastal-artillery shoulder straps; treat the dealer's identification as an example, not proof for every grey naval coat.",
+    "datingNotes": "IWM catalogues a WWII Kriegsmarine coastal-artillery M1940 greatcoat for other ranks. The Lux listing identifies its own sold specimen as M40; one dealer example does not establish every variation.",
+    "fitNotes": "The dealer listing provides no reliable modern size conversion. Ask for chest, shoulders, sleeve and back length, and verify the measurements over uniform layers.",
+    "searchTerms": "WWII Kriegsmarine coastal artillery M40 Mantel wool fur lined",
+    "service": "Kriegsmarine · Coastal Artillery",
+    "sources": [
+      {
+        "url": "https://www.iwm.org.uk/collections/item/object/30090427",
+        "label": "IWM · M1940 fur-lined coastal-artillery greatcoat, UNI 3844"
+      },
+      {
+        "url": "https://www.lux-military-antiques.com/en/p/m40-kriegsmarine-coastal-artillery-greatcoat.htm",
+        "label": "Lux Military Antiques · M40 coastal-artillery greatcoat, LMA07628",
+        "note": "Sold dealer example; its identification applies to this specimen."
+      }
+    ],
+    "marketNote": "The Lux reference listing is sold; no reliable USD buying range established. Compare recent sold examples of the same period, size and condition."
+  },
+  {
     "coatId": 130,
     "country": "su",
     "sortYear": 1943,
@@ -1420,7 +1473,7 @@ const urls = [
         "label": "M1969 enlisted shinel · reference example"
       }
     ],
-    "marketNote": "Auction archive reports USD 70.05 realized for this example. Check the auction terms for premiums and shipping."
+    "marketNote": "One verified auction result is available; it is shown below as an individual example, not a typical price or buying range."
   },
   {
     "coatId": 140,
@@ -1502,6 +1555,34 @@ const urls = [
       {
         "url": "https://collection.powerhouse.com.au/object/550348",
         "label": "National Service greatcoat · reference example"
+      }
+    ],
+    "marketNote": "No reliable USD buying range established. Compare recent sold examples of the same period, size and condition."
+  },
+  {
+    "coatId": 143,
+    "country": "au",
+    "sortYear": 1942,
+    "materialCategory": "shell",
+    "limitedEvidence": true,
+    "photos": "auww2army_0 auww2army_1",
+    "branch": "Army",
+    "era": "WWII",
+    "dates": "1939–45",
+    "title": "Wartime army greatcoat",
+    "role": "Service",
+    "material": "Khaki heavy wool · cotton lining",
+    "price": null,
+    "style": "Overcoat",
+    "identification": "The Museums Victoria specimen is double-breasted, with a broad collar, fold-back cuffs, hip pockets and a rear belt. Check the Australia shoulder titles, collar badge and internal M. TX label when comparing examples.",
+    "datingNotes": "Museums Victoria identifies this specific coat as part of the Australian Army uniform during World War II (1939–45). One museum object documents a surviving example, not every wartime variation.",
+    "fitNotes": "The museum record gives a 119 cm overall length but no modern sizing. Ask for flat chest, shoulder, sleeve and back measurements, and compare the coat over the layers you plan to wear.",
+    "searchTerms": "Australian Army WWII wool greatcoat 1939 1945 M. TX",
+    "service": "",
+    "sources": [
+      {
+        "url": "https://web.archive.org/web/20221020222802/https://collections.museumsvictoria.com.au/items/709627",
+        "label": "Museums Victoria · WWII Australian Army greatcoat, object 709627"
       }
     ],
     "marketNote": "No reliable USD buying range established. Compare recent sold examples of the same period, size and condition."
