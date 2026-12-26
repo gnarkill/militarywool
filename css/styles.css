@@ -153,9 +153,11 @@ nav .active {
   letter-spacing: -1px
 }
 
-.brand svg {
-  height: 40px;
-  width: 34px
+.brand .brand-logo {
+  height: 48px;
+  width: 48px;
+  object-fit: contain;
+  flex-shrink: 0;
 }
 
 .hero {
