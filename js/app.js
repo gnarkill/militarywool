@@ -487,7 +487,7 @@ function openCoat(i) {
 // relationship is descriptive: e.g. "Related variant" or "Pattern reference".
 function coatReferences(c) {
   const items = new Map();
-  const add = (raw, label, note, relationship, photo = false) => {
+  const add = (raw, label, note, relationship, photo = false, preview = null) => {
     let url;
     try {
       url = new URL(raw);
@@ -504,17 +504,49 @@ function coatReferences(c) {
     const existing = items.get(key);
     if (existing) {
       existing.photo = existing.photo || photo;
+      if (!existing.preview && preview) existing.preview = preview;
       if (label) existing.label = label;
       if (note) existing.note = note;
       if (relationship) existing.relationship = relationship;
       return;
     }
-    items.set(key, {url: url.href, host: url.hostname.replace(/^www\./, ''), label, note, relationship, photo});
+    items.set(key, {url: url.href, host: url.hostname.replace(/^www\./, ''), label, note, relationship, photo, preview});
   };
-  c.pics.forEach(key => add(photos[key][1], '', '', '', true));
+  c.pics.forEach(key => add(photos[key][1], '', '', '', true, key));
   (c.sources || []).forEach(s => add(s.url, s.label, s.note || '', s.relationship || ''));
   (c.externalReferences || []).forEach(s => add(s.url, s.label, s.note || '', s.relationship || 'Additional reference'));
   return [...items.values()];
+}
+
+function referenceThumbnail(c, r) {
+  const keys = [...new Set([r.preview, ...c.pics].filter(Boolean))];
+  const paths = keys.map(key => photos[key][0]);
+  const caption = r.preview ? 'Photo from this reference' : 'Catalog preview · linked source may differ';
+  return '<div class="reference-visual"><a class="reference-preview" href="' + escapeHTML(r.url) +
+    '" target="_blank" rel="noreferrer" aria-label="Open reference gallery for ' + escapeHTML(c.t) + ' (new tab)">' +
+    '<img src="' + escapeHTML(paths[0]) + '" alt="' + escapeHTML(c.t + ' — ' + caption) +
+    '" loading="lazy" decoding="async" data-candidates="' + escapeHTML(JSON.stringify(paths)) +
+    '" data-next="1" onerror="referenceThumbnailError(this)">' +
+    '<span class="reference-fallback" hidden><svg viewBox="0 0 36 43" aria-hidden="true"><path fill="currentColor" d="M1 2L18 0 35 2V24Q34 34 18 42Q2 34 1 24Z"/></svg><b>Military Wool</b><span>View reference ↗</span></span></a>' +
+    '<span class="reference-caption">' + caption + '</span></div>';
+}
+
+function referenceThumbnailError(image) {
+  const visual = image.closest('.reference-visual');
+  const caption = visual.querySelector('.reference-caption');
+  const paths = JSON.parse(image.dataset.candidates);
+  const next = Number(image.dataset.next);
+  if (next < paths.length) {
+    image.dataset.next = String(next + 1);
+    image.alt = 'Alternative catalog photo; not necessarily from the linked source';
+    caption.textContent = 'Catalog preview · source image unavailable';
+    image.src = paths[next];
+  } else {
+    image.onerror = null;
+    image.hidden = true;
+    visual.querySelector('.reference-fallback').hidden = false;
+    caption.textContent = 'Reference link · photograph unavailable';
+  }
 }
 
 function sourceLinks(c) {
@@ -524,9 +556,9 @@ function sourceLinks(c) {
     const kind = r.relationship || (museum ? 'Museum reference' : r.photo ? 'Catalog photo source' : 'Reference page');
     const description = r.note || (r.photo ? 'Open the source page for this catalog’s photograph(s), their context and any additional views available there.' : 'Read the linked description and inspect any photographs provided by the source.');
     const title = r.label || (museum ? 'View museum example' : 'View reference gallery');
-    return '<li class="reference-card"><small>' + escapeHTML(kind) + '</small><h4>' +
+    return '<li class="reference-card">' + referenceThumbnail(c, r) + '<div class="reference-copy"><small>' + escapeHTML(kind) + '</small><h4>' +
       link(r.url, escapeHTML(title) + ' ↗') + '</h4><p>' + escapeHTML(description) +
-      '</p><span class="sub">' + escapeHTML(r.host) + ' · Opens in a new tab</span></li>';
+      '</p><span class="sub">' + escapeHTML(r.host) + ' · Opens in a new tab</span></div></li>';
   }).join('');
   const query = encodeURIComponent(c.q);
   return '<section class="source-links more-references" aria-label="More photos and references"><h3>More photos & references</h3>' +
