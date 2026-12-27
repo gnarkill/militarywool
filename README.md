@@ -33,7 +33,7 @@ The About page uses an AI-extended decorative version of the supplied shipboard 
 
 ## Navigation and saved information
 
-Country tabs scope the catalog, timeline, ID guide, and sources. “All countries” combines the collection. Saved coats, comparison choices, fit measurements, units, and seller-message drafts are shared across countries and saved in this browser. They do not sync between devices. The fixed targets and field notes are presented as “Reference profile No. 01.” The original measurements remain visible as an anonymous reference case; relabeling does not remove them. The checker compares listings with that profile, not with a visitor’s body.
+Country tabs scope the catalog, timeline, ID guide, sources, and sales archive. “All countries” combines the collection. The Sales archive opens to all countries from section navigation; choose a country tab to narrow it. Saved coats, comparison choices, fit measurements, units, and seller-message drafts are shared across countries and saved in this browser. They do not sync between devices. The fixed targets and field notes are presented as “Reference profile No. 01.” The original measurements remain visible as an anonymous reference case; relabeling does not remove them. The checker compares listings with that profile, not with a visitor’s body.
 
 Addresses such as `#uk/catalog`, `#all/guide`, `#fr/sources`, and `#all/sales` preserve the country and section. Sections are `catalog`, `timeline`, `guide`, `fit`, `saved`, `compare`, `sources`, `sales`, and `about`. Legacy links such as `#fit` still work with the U.S. context.
 

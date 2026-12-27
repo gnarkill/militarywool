@@ -584,7 +584,6 @@ function head() {
   $('.tray').hidden = !pair.length || page === 4;
   $('.tray').innerHTML = '<button onclick="go(4)">' + pair.length + ' of 2 selected</button><button class="primary" onclick="go(' +
     (pair.length === 2 ? 4 : 0) + ')">' + (pair.length === 2 ? 'Compare' : 'Pick another') + '</button><button aria-label="Clear selection" onclick="clearPair()">✕</button>';
-  $('#footer-sources').href = '#' + country + '/sources';
   $('#footer-about').href = '#' + country + '/about';
   $('#footer-about').setAttribute('aria-current', page === 7 ? 'page' : 'false');
 }
@@ -976,6 +975,7 @@ const routes = ['catalog', 'guide', 'fit', 'saved', 'compare', 'sources', 'timel
 function go(n, reset = false, updateHistory = true, moveFocus = true) {
   if (!Number.isInteger(n) || !routes[n]) n = 0;
   dlg.close();
+  if (n === 8 && page !== 8 && updateHistory) country = 'all';
   if (reset || (n !== page && [0, 3].includes(n))) F = {};
   page = n;
   const hash = '#' + country + '/' + routes[n];
