@@ -1015,6 +1015,28 @@ function about() {
         </article>
       </div>
     </section>
+    <section class="about-greatcoat" aria-labelledby="greatcoat-title">
+      <div class="greatcoat-layout">
+      <div class="greatcoat-image">
+        <img src="images/about-british-greatcoat.jpg" alt="A man in a khaki greatcoat beside a desert memorial and aircraft wreckage" width="1774" height="887" loading="lazy" decoding="async">
+      </div>
+      <h2 id="greatcoat-title">
+        <span class="greatcoat-title-label">British Khaki Wool Greatcoat</span>
+        <img class="greatcoat-title-british" src="images/about-british-title.svg" alt="" width="346" height="93">
+        <img class="greatcoat-title-khaki" src="images/about-khaki-wool-title.svg" alt="" width="268" height="66">
+        <img class="greatcoat-title-greatcoat" src="images/about-greatcoat-title.svg" alt="" width="560" height="96">
+      </h2>
+      <ul class="greatcoat-features">
+        <li>Heavy khaki-brown wool.</li>
+        <li>Double-breasted front.</li>
+        <li>Broad, notched lapels.</li>
+        <li>Shoulder straps.</li>
+        <li>Long, below-knee cut.</li>
+        <li>Turn-back cuffs.</li>
+      </ul>
+      <span class="greatcoat-outline" aria-hidden="true"></span>
+      </div>
+    </section>
     <section class="panel"><div><h2>About the collection</h2>
       <p>Military Wool focuses on clothing from the World War II, Korean War, and Vietnam eras. It began with a practical question: how do you identify an old military coat—and know whether it will fit?</p>
       <p>The collection brings together photographs, markings, construction details, and measurements to make that research easier. It is a growing selection of surviving examples, rather than a complete uniform encyclopedia.</p></div>

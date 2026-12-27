@@ -1232,6 +1232,29 @@ main.about-main { padding-top: 0; }
 .configuration-copy .configuration-label { margin: 0 0 12px; font: bold 12px/1.2 "Helvetica Neue", Arial, sans-serif; text-transform: uppercase; }
 .configuration-copy ul { margin: 0 0 16px; padding-left: 1.5em; list-style: none; font: 14px/1.5 "Helvetica Neue", Arial, sans-serif; }
 .configuration-copy p { margin: 0; font: 14px/1.25 "Helvetica Neue", Arial, sans-serif; letter-spacing: .04em; }
+.about-greatcoat { position: relative; width: 100vw; margin-left: calc(50% - 50vw); aspect-ratio: 1920 / 889; color: #fff; background: linear-gradient(to bottom, #f3f3f3 0 7.2%, #5196c7 7.2%, #a9c8e0 67%, #d7a47d 100%); }
+.greatcoat-layout { position: relative; width: 100%; height: 100%; }
+.greatcoat-image { position: absolute; top: 0; left: 7.1875%; width: 91.09375%; height: 96.287%; overflow: hidden; border-radius: clamp(18px, 2.5vw, 48px); }
+.greatcoat-image img { position: absolute; left: -7.66%; top: -9.58%; width: 109.55%; height: 111.92%; max-width: none; }
+.about-greatcoat h2 { position: absolute; left: 14.27%; top: 18.9%; width: clamp(160px, 33.5vw, 643.2px); aspect-ratio: 643.1914 / 204.44; margin: 0; }
+.greatcoat-title-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.about-greatcoat h2 img { position: absolute; height: auto; }
+.greatcoat-title-british { left: .7%; top: 0; width: 53.8%; }
+.greatcoat-title-khaki { left: 58.37%; top: 21.99%; width: 41.63%; }
+.greatcoat-title-greatcoat { left: 0; top: 53.23%; width: 87%; }
+.greatcoat-features { position: absolute; top: 25.2%; left: 68%; width: 11.5%; margin: 0; padding-left: 1em; font: 400 clamp(10px, .84vw, 16px)/1.07 "Helvetica Neue", Helvetica, Arial, sans-serif; }
+.greatcoat-outline { position: absolute; left: 80.42%; top: 11.47%; width: 15.16%; height: 62.09%; border: 2px solid #fff; }
+.greatcoat-outline::before { content: ""; position: absolute; right: 100%; top: 31.5%; width: 2vw; border-top: 2px solid #fff; }
+@media (max-width: 1080px) {
+ .about-greatcoat { aspect-ratio: auto; background: linear-gradient(#5196c7, #a9c8e0 68%, #d7a47d); }
+ .greatcoat-layout { width: min(100%, 500px); height: auto; margin: 0 auto; aspect-ratio: 393 / 504; }
+ .greatcoat-image { left: 3.817%; top: 31.151%; width: 92.875%; height: 66.27%; border-radius: clamp(20px, 8.14vw, 41px); }
+ .greatcoat-image img { left: -101.216%; top: -9.577%; width: 204.778%; height: 111.892%; }
+ .about-greatcoat h2 { left: 6.107%; top: 3.968%; width: 90.585%; }
+ .greatcoat-features { left: 19.338%; top: 38.889%; width: 40.712%; font-size: clamp(10px, 3.05vw, 15.27px); line-height: 1.08; }
+ .greatcoat-outline { left: 62.087%; top: 39.087%; width: 29.517%; height: 42.857%; border-width: 1.5px; }
+ .greatcoat-outline::before { top: 21.3%; width: min(3.817vw, 19.1px); border-width: 1.5px; }
+}
 @media (max-width: 750px) {
  .about-feature-layout { grid-template-columns: 1fr; }
  .about-coat { width: min(100%, 520px); margin: 0 auto; }
