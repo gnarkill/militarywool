@@ -231,27 +231,6 @@ h1 {
   font-size: 17px
 }
 
-.credit {
-  position: absolute;
-  right: 3%;
-  bottom: 10px;
-  color: white;
-  background: #1f281fd9;
-  padding: 3px 8px;
-  font-size: 12px;
-  text-align: right;
-  max-width: 70%
-}
-
-.credit a {
-  color: inherit;
-  text-decoration: none
-}
-
-.credit a:hover {
-  color: #ecd4a9
-}
-
 main {
   padding: 32px 0 55px;
   min-height: 65vh
@@ -892,10 +871,6 @@ textarea {
 
   .eyebrow {
     letter-spacing: 1px
-  }
-
-  .credit {
-    font-size: 12px
   }
 
   .filters {

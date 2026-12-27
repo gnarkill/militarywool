@@ -116,6 +116,7 @@ const heroPhotos = {
     credit: 'Lyder Kvantoland / Nordland Museum',
     license: 'CC BY-SA 4.0',
     licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
+    recompressed: true,
     description: 'Three German mountain troops in Sørfold during World War II.'
   },
   su: {
@@ -581,7 +582,8 @@ function head() {
   }
   creditLicense.hidden = !photo.license;
   $('.credit-divider').hidden = !photo.license;
-  $('.credit').hidden = !photo.source;
+  $('.credit-changes').hidden = !photo.recompressed;
+  $('.credit').hidden = hero.hidden || !photo.source;
   $('.tray').hidden = !pair.length || page === 4;
   $('.tray').innerHTML = '<button onclick="go(4)">' + pair.length + ' of 2 selected</button><button class="primary" onclick="go(' +
     (pair.length === 2 ? 4 : 0) + ')">' + (pair.length === 2 ? 'Compare' : 'Pick another') + '</button><button aria-label="Clear selection" onclick="clearPair()">✕</button>';
