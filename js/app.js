@@ -550,16 +550,17 @@ function head() {
     (i === 3 ? ico('book') : i === 2 ? ico('fit') : '') + names[i] + (i === 3 ? ' (' + saved.length + ')' : '') + '</button>').join('');
   $('#comp').setAttribute('aria-current', page === 4 ? 'page' : 'false');
   $('#comp').innerHTML = ico('compare') + 'Compare' + (pair.length ? ' (' + pair.length + ')' : '');
-  const hero = $('.hero');
-  hero.hidden = page !== 0 && page !== 7;
-  hero.classList.toggle('about-hero', page === 7);
-  $('.country-bar').hidden = page === 7;
-  hero.classList.toggle('international', page !== 7 && country !== 'us');
-  $('.hero h1').textContent = page === 7 ? 'About Military Wool' : countries[country].heading;
-  $('.hero h1').id = page === 7 ? 'about-title' : 'collection-title';
-  $('.hero .eyebrow').textContent = page === 7 ? 'An independent field guide' : (country === 'all' ? 'Nine countries' : countries[country].name) + ' / 1935–1980';
-  $('.hero .inner p').textContent = page === 7 ? 'A visual reference for identifying, comparing, and wearing vintage military wool clothing.' : countries[country].note;
-  const photo = page === 7 ? {image: '../images/about-hero-wide.png', position: 'center', source: 'images/about-hero.jpg', credit: 'AI-extended hero', description: 'A decorative AI extension of the supplied shipboard photograph; not an unaltered historical image.', license: ''} : (heroPhotos[country] || heroPhotos.us);
+  const hero = $('.hero'),
+    isAbout = page === 7;
+  hero.hidden = page !== 0 && !isAbout;
+  hero.classList.toggle('about-hero', isAbout);
+  $('.country-bar').hidden = isAbout;
+  hero.classList.toggle('international', !isAbout && country !== 'us');
+  $('.hero h1').textContent = isAbout ? 'About Military Wool' : countries[country].heading;
+  $('.hero h1').id = isAbout ? 'about-title' : 'collection-title';
+  $('.hero .eyebrow').textContent = isAbout ? 'An independent field guide' : (country === 'all' ? 'Nine countries' : countries[country].name) + ' / 1935–1980';
+  $('.hero .inner p').textContent = isAbout ? 'A visual reference for identifying, comparing, and wearing vintage military wool clothing.' : countries[country].note;
+  const photo = isAbout ? {image: '../images/about-hero-wide.png', position: 'center', source: 'images/about-hero.jpg', credit: 'AI-extended hero', description: 'A decorative AI extension of the supplied shipboard photograph; not an unaltered historical image.', license: ''} : (heroPhotos[country] || heroPhotos.us);
   hero.style.setProperty('--hero-image', 'url("' + photo.image + '")');
   hero.style.setProperty('--hero-position', photo.position || '16%');
   const creditSource = $('.credit-source');
@@ -949,9 +950,37 @@ function sources() {
       '<p class="sub section">' + escapeHTML(c.marketNote) + '</p><button onclick="openCoat(' + c.i + ')">Inspect coat</button></div>').join('') + '</div>';
 }
 
+function selectAboutDetail(id) {
+  document.querySelectorAll('.about-marker').forEach(button => {
+    button.setAttribute('aria-pressed', String(button.getAttribute('aria-controls') === id));
+  });
+  document.querySelectorAll('.about-detail').forEach(card => {
+    card.classList.toggle('selected', card.id === id);
+  });
+  document.getElementById(id).focus();
+}
+
 function about() {
   main.innerHTML = `<article class="about-page" aria-labelledby="about-title">
-    <section class="panel about-author"><figure><img src="images/about-author.png" alt="The author wearing a green wool military overcoat" width="1088" height="1446" loading="lazy" decoding="async"></figure><div><h2>Why this exists</h2>
+    <section class="about-feature" aria-labelledby="about-feature-title">
+    <h2 id="about-feature-title">Designed for <em>Duty</em><br>Built to Endure</h2>
+    <div class="about-feature-layout">
+      <div class="about-coat">
+        <img src="images/about-author.png" alt="The author wearing a green wool military overcoat" width="1088" height="1446" loading="lazy" decoding="async">
+        <button class="about-marker marker-collar" aria-label="Highlight protective collar" aria-controls="about-collar" aria-pressed="true" onclick="selectAboutDetail('about-collar')">+</button>
+        <button class="about-marker marker-closure" aria-label="Highlight double-breasted closure" aria-controls="about-closure" aria-pressed="false" onclick="selectAboutDetail('about-closure')">+</button>
+        <button class="about-marker marker-construction" aria-label="Highlight reinforced construction" aria-controls="about-construction" aria-pressed="false" onclick="selectAboutDetail('about-construction')">+</button>
+        <button class="about-marker marker-wool" aria-label="Highlight heavyweight wool" aria-controls="about-wool" aria-pressed="false" onclick="selectAboutDetail('about-wool')">+</button>
+      </div>
+      <div class="about-details">
+        <article class="about-detail selected" id="about-collar" tabindex="-1"><h3>Protective collar</h3><p>A broad collar can be turned upward to shield the neck from wind and cold.</p></article>
+        <article class="about-detail" id="about-closure" tabindex="-1"><h3>Double-breasted closure</h3><p>Overlapping front panels provide an additional layer of insulation across the chest.</p></article>
+        <article class="about-detail" id="about-construction" tabindex="-1"><h3>Reinforced construction</h3><p>Durable stitching and substantial seams withstand the demands of military service.</p></article>
+        <article class="about-detail" id="about-wool" tabindex="-1"><h3>Heavyweight wool</h3><p>Dense wool provides natural insulation, breathability and protection in harsh conditions.</p></article>
+      </div>
+    </div>
+    </section>
+    <section class="panel"><div><h2>Why this exists</h2>
       <p>Military Wool focuses on clothing from the World War II, Korean War, and Vietnam eras. It began with a practical question: how do you identify an old military coat—and know whether it will fit?</p>
       <p>The collection brings together photographs, markings, construction details, and measurements to make that research easier. It is a growing selection of surviving examples, rather than a complete uniform encyclopedia.</p></div>
     </section>
@@ -978,6 +1007,7 @@ function go(n, reset = false, updateHistory = true, moveFocus = true) {
   if (n === 8 && page !== 8 && updateHistory) country = 'all';
   if (reset || (n !== page && [0, 3].includes(n))) F = {};
   page = n;
+  main.classList.toggle('about-main', page === 7);
   const hash = '#' + country + '/' + routes[n];
   if (updateHistory && location.hash !== hash) history.pushState(null, '', hash);
   head();
@@ -994,7 +1024,9 @@ function restoreRoute(moveFocus = true) {
   const next = parts.length === 2 && Object.hasOwn(countries, parts[0]) ? parts[0] : 'us';
   if (next !== country) F = {};
   country = next;
-  const n = routes.indexOf(parts.length === 2 ? parts[1] : parts[0]);
+  const section = parts.length === 2 ? parts[1] : parts[0];
+  if (section === 'test') history.replaceState(null, '', '#' + country + '/about');
+  const n = routes.indexOf(section === 'test' ? 'about' : section);
   go(n < 0 ? 0 : n, false, false, moveFocus);
 }
 window.addEventListener('hashchange', () => restoreRoute());

@@ -31,11 +31,13 @@ Country labels and introductions live in `countries`; visual guide comparisons l
 
 The About page uses an AI-extended decorative version of the supplied shipboard photo; its visible credit links to the original image. The generation prompt and image-rights notes are in `docs/about-hero-generation.md` and `docs/image-rights.csv`.
 
+The About page includes an interactive coat feature. Its heading uses the locally served Breakline Signature font in `css/fonts/`; the site owner confirmed a license for its use.
+
 ## Navigation and saved information
 
 Country tabs scope the catalog, timeline, ID guide, sources, and sales archive. “All countries” combines the collection. The Sales archive opens to all countries from section navigation; choose a country tab to narrow it. Saved coats, comparison choices, fit measurements, units, and seller-message drafts are shared across countries and saved in this browser. They do not sync between devices. The fixed targets and field notes are presented as “Reference profile No. 01.” The original measurements remain visible as an anonymous reference case; relabeling does not remove them. The checker compares listings with that profile, not with a visitor’s body.
 
-Addresses such as `#uk/catalog`, `#all/guide`, `#fr/sources`, and `#all/sales` preserve the country and section. Sections are `catalog`, `timeline`, `guide`, `fit`, `saved`, `compare`, `sources`, `sales`, and `about`. Legacy links such as `#fit` still work with the U.S. context.
+Addresses such as `#uk/catalog`, `#all/guide`, `#fr/sources`, and `#all/sales` preserve the country and section. Sections are `catalog`, `timeline`, `guide`, `fit`, `saved`, `compare`, `sources`, `sales`, and `about`. Legacy links such as `#fit` still work with the U.S. context; old test-page links redirect to About.
 
 The timeline groups entries by approximate sorting decade and can be scoped using the country tabs. It displays each record's own date wording and opens the existing coat details. A sorting year is not an exact production date. Flag markers include selected period variants (such as U.S. star counts and Canadian, German, and Italian flags), but this is not an exhaustive historical flag guide. Timeline photographs are surviving-coat references, not verified photos of coats in wartime theatres. Country hero photographs provide period context and do not prove a catalog coat's exact pattern or combat use; their source and license records are in `docs/image-rights.csv`.
 
