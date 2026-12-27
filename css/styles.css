@@ -1274,3 +1274,147 @@ main.about-main { padding-top: 0; }
  .about-detail h3 { font-size: 13px; }
  .about-detail p { font-size: 13px; }
 }
+
+html:has(body.about-mode) {
+  overflow-x: clip;
+}
+body.about-mode header {
+  position: absolute;
+  z-index: 3;
+  top: 18px;
+  left: 50%;
+  width: min(71%, 1200px);
+  height: 48px;
+  margin: 0;
+  transform: translateX(-50%);
+  color: #fff;
+}
+body.about-mode .brand {
+  color: #fff;
+  font-size: 25px;
+}
+body.about-mode .brand:hover,
+body.about-mode #section-nav button:hover {
+  color: #fff;
+}
+body.about-mode .brand .brand-logo {
+  width: 36px;
+  height: 36px;
+}
+body.about-mode #comp {
+  display: none;
+}
+body.about-mode #section-nav {
+  position: absolute;
+  z-index: 3;
+  top: 76px;
+  left: 50%;
+  width: min(71%, 1200px);
+  height: 38px;
+  margin: 0;
+  padding: 0;
+  transform: translateX(-50%);
+  gap: 26px;
+  overflow-x: auto;
+  color: #fff;
+}
+body.about-mode #section-nav button {
+  flex: 0 0 auto;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  background: transparent;
+  font-size: 14px;
+  font-weight: 500;
+  text-shadow: 0 1px 3px #0005;
+}
+.hero.about-hero {
+  aspect-ratio: 2030 / 768;
+  min-height: 0;
+  color: #142a39;
+  background: #fff;
+}
+.hero.about-hero:after {
+  inset: 0;
+  background: var(--hero-image) center top / 100% 100% no-repeat;
+  opacity: 1;
+}
+.hero.about-hero .inner {
+  position: absolute;
+  top: 28.5%;
+  left: 50%;
+  width: min(71%, 1200px);
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  transform: translateX(-50%);
+}
+.hero.about-hero .eyebrow,
+.hero.about-hero h1,
+.hero.about-hero .inner p {
+  position: absolute;
+  display: block;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+.hero .about-hero-title {
+  display: none;
+}
+.hero.about-hero .about-hero-title {
+  display: block;
+  width: min(570px, 40vw);
+  height: auto;
+  margin-left: 12px;
+}
+body.about-mode main.about-main .about-feature {
+  padding-top: 0;
+}
+@media (max-width: 640px) {
+  body.about-mode header,
+  body.about-mode #section-nav {
+    width: 90%;
+  }
+  body.about-mode header {
+    top: 12px;
+  }
+  body.about-mode .brand {
+    font-size: 21px;
+  }
+  body.about-mode .brand .brand-logo {
+    width: 32px;
+    height: 32px;
+  }
+  body.about-mode #section-nav {
+    top: 62px;
+    height: 34px;
+    gap: 14px;
+  }
+  body.about-mode #section-nav button {
+    font-size: 12px;
+  }
+  .hero.about-hero {
+    min-height: 0;
+    aspect-ratio: 768 / 1663;
+  }
+  .hero.about-hero:after {
+    background: url("../images/about-hero-mobile.png") center top / 100% 100% no-repeat;
+  }
+  .hero.about-hero .inner {
+    top: 23%;
+    left: 7.6%;
+    width: 84%;
+    transform: none;
+  }
+  .hero.about-hero .about-hero-title {
+    width: 100%;
+    margin-left: 0;
+  }
+  body.about-mode main.about-main .about-feature {
+    padding-top: 6px;
+  }
+}

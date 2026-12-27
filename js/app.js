@@ -557,13 +557,14 @@ function head() {
   hero.classList.toggle('about-hero', isAbout);
   $('.country-bar').hidden = isAbout;
   hero.classList.toggle('international', !isAbout && country !== 'us');
-  $('.hero h1').textContent = isAbout ? 'About Military Wool' : countries[country].heading;
+  $('.hero h1').textContent = isAbout ? 'A History in Uniform.' : countries[country].heading;
   $('.hero h1').id = isAbout ? 'about-title' : 'collection-title';
-  $('.hero .eyebrow').textContent = isAbout ? 'An independent field guide' : (country === 'all' ? 'Nine countries' : countries[country].name) + ' / 1935–1980';
-  $('.hero .inner p').textContent = isAbout ? 'A visual reference for identifying, comparing, and wearing vintage military wool clothing.' : countries[country].note;
-  const photo = isAbout ? {image: '../images/about-hero-wide.png', position: 'center', source: 'images/about-hero.jpg', credit: 'AI-extended hero', description: 'A decorative AI extension of the supplied shipboard photograph; not an unaltered historical image.', license: ''} : (heroPhotos[country] || heroPhotos.us);
+  $('.hero .eyebrow').textContent = isAbout ? '' : (country === 'all' ? 'Nine countries' : countries[country].name) + ' / 1935–1980';
+  $('.hero .inner p').textContent = isAbout ? 'Preserving the story of military wool clothing' : countries[country].note;
+  const photo = isAbout ? {image: '../images/about-hero-banner.png?v=2', position: 'center', source: 'images/about-hero.jpg', credit: 'AI-extended hero', description: 'A decorative AI extension of the supplied shipboard photograph; not an unaltered historical image.', license: ''} : (heroPhotos[country] || heroPhotos.us);
   hero.style.setProperty('--hero-image', 'url("' + photo.image + '")');
   hero.style.setProperty('--hero-position', photo.position || '16%');
+  $('.brand-logo').src = isAbout ? 'images/militarywool-logo-white.svg' : 'images/militarywool-logo.svg';
   const creditSource = $('.credit-source');
   creditSource.href = photo.source;
   creditSource.textContent = photo.credit;
@@ -1065,6 +1066,7 @@ function go(n, reset = false, updateHistory = true, moveFocus = true) {
   if (reset || (n !== page && [0, 3].includes(n))) F = {};
   page = n;
   main.classList.toggle('about-main', page === 7);
+  document.body.classList.toggle('about-mode', page === 7);
   const hash = '#' + country + '/' + routes[n];
   if (updateHistory && location.hash !== hash) history.pushState(null, '', hash);
   head();
