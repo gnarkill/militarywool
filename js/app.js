@@ -950,14 +950,15 @@ function sources() {
       '<p class="sub section">' + escapeHTML(c.marketNote) + '</p><button onclick="openCoat(' + c.i + ')">Inspect coat</button></div>').join('') + '</div>';
 }
 
-function selectAboutDetail(id) {
+function selectAboutDetail(id, focusDetail = true) {
   document.querySelectorAll('.about-marker').forEach(button => {
     button.setAttribute('aria-pressed', String(button.getAttribute('aria-controls') === id));
   });
   document.querySelectorAll('.about-detail').forEach(card => {
     card.classList.toggle('selected', card.id === id);
+    card.querySelector('.about-detail-button').setAttribute('aria-pressed', String(card.id === id));
   });
-  document.getElementById(id).focus();
+  if (focusDetail) document.getElementById(id).focus();
 }
 
 function about() {
@@ -973,14 +974,46 @@ function about() {
         <button class="about-marker marker-wool" aria-label="Highlight heavyweight wool" aria-controls="about-wool" aria-pressed="false" onclick="selectAboutDetail('about-wool')">+</button>
       </div>
       <div class="about-details">
-        <article class="about-detail selected" id="about-collar" tabindex="-1"><h3>Protective collar</h3><p>A broad collar can be turned upward to shield the neck from wind and cold.</p></article>
-        <article class="about-detail" id="about-closure" tabindex="-1"><h3>Double-breasted closure</h3><p>Overlapping front panels provide an additional layer of insulation across the chest.</p></article>
-        <article class="about-detail" id="about-construction" tabindex="-1"><h3>Reinforced construction</h3><p>Durable stitching and substantial seams withstand the demands of military service.</p></article>
-        <article class="about-detail" id="about-wool" tabindex="-1"><h3>Heavyweight wool</h3><p>Dense wool provides natural insulation, breathability and protection in harsh conditions.</p></article>
+        <article class="about-detail selected" id="about-collar" tabindex="-1"><h3 id="about-collar-title">Protective collar</h3><p id="about-collar-description">A broad collar can be turned upward to shield the neck from wind and cold.</p><button class="about-detail-button" aria-labelledby="about-collar-title" aria-describedby="about-collar-description" aria-pressed="true" onclick="selectAboutDetail('about-collar', false)"></button></article>
+        <article class="about-detail" id="about-closure" tabindex="-1"><h3 id="about-closure-title">Double-breasted closure</h3><p id="about-closure-description">Overlapping front panels provide an additional layer of insulation across the chest.</p><button class="about-detail-button" aria-labelledby="about-closure-title" aria-describedby="about-closure-description" aria-pressed="false" onclick="selectAboutDetail('about-closure', false)"></button></article>
+        <article class="about-detail" id="about-construction" tabindex="-1"><h3 id="about-construction-title">Reinforced construction</h3><p id="about-construction-description">Durable stitching and substantial seams withstand the demands of military service.</p><button class="about-detail-button" aria-labelledby="about-construction-title" aria-describedby="about-construction-description" aria-pressed="false" onclick="selectAboutDetail('about-construction', false)"></button></article>
+        <article class="about-detail" id="about-wool" tabindex="-1"><h3 id="about-wool-title">Heavyweight wool</h3><p id="about-wool-description">Dense wool provides natural insulation, breathability and protection in harsh conditions.</p><button class="about-detail-button" aria-labelledby="about-wool-title" aria-describedby="about-wool-description" aria-pressed="false" onclick="selectAboutDetail('about-wool', false)"></button></article>
       </div>
     </div>
     </section>
-    <section class="panel"><div><h2>Why this exists</h2>
+    <section class="about-configurations" aria-labelledby="configurations-title">
+      <h2 class="configurations-title" id="configurations-title"><span>Why<br>this</span> <em>Exists</em></h2>
+      <div class="configuration-cards">
+        <article class="configuration-card configuration-foundation">
+          <div class="configuration-art"><img src="images/about-foundation.png" alt="Two helmeted men in military-style trousers" width="1194" height="1317" loading="lazy" decoding="async"></div>
+          <div class="configuration-copy">
+            <h3>The Foundation</h3>
+            <p class="configuration-label">Preserving the past</p>
+            <ul><li>Original military garments</li><li>Historical research and documentation</li><li>Identification and construction details</li></ul>
+            <p>Military clothing tells a story beyond the battlefield. Our mission is to preserve and document these garments before their history is lost to time.</p>
+          </div>
+        </article>
+        <article class="configuration-card configuration-field">
+          <div class="configuration-art"><img src="images/about-field.png" alt="A person in camouflage holding an airsoft gun" width="1119" height="1406" loading="lazy" decoding="async"></div>
+          <div class="configuration-copy">
+            <h3>Field Configuration</h3>
+            <p class="configuration-label">Understanding the design</p>
+            <ul><li>Military clothing evolution</li><li>Materials and construction</li><li>Form, function, and practicality</li></ul>
+            <p>Every garment was designed with a purpose. We explore how military clothing evolved across nations, generations, and environments, and what made these designs so effective.</p>
+          </div>
+        </article>
+        <article class="configuration-card configuration-trench">
+          <div class="configuration-art"><img src="images/about-trench.png" alt="A man in a winter coat and knitted head covering" width="1115" height="1410" loading="lazy" decoding="async"></div>
+          <div class="configuration-copy">
+            <h3>Trench Ready</h3>
+            <p class="configuration-label">Built to endure</p>
+            <ul><li>Historic wool uniforms</li><li>Cold-weather garments</li><li>Time-tested materials and craftsmanship</li></ul>
+            <p>From the trenches of the First World War to the decades that followed, wool earned its place through necessity. We celebrate the enduring practicality and craftsmanship of these remarkable garments.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+    <section class="panel"><div><h2>About the collection</h2>
       <p>Military Wool focuses on clothing from the World War II, Korean War, and Vietnam eras. It began with a practical question: how do you identify an old military coat—and know whether it will fit?</p>
       <p>The collection brings together photographs, markings, construction details, and measurements to make that research easier. It is a growing selection of surviving examples, rather than a complete uniform encyclopedia.</p></div>
     </section>

@@ -32,6 +32,7 @@ Country labels and introductions live in `countries`; visual guide comparisons l
 The About page uses an AI-extended decorative version of the supplied shipboard photo; its visible credit links to the original image. The generation prompt and image-rights notes are in `docs/about-hero-generation.md` and `docs/image-rights.csv`.
 
 The About page includes an interactive coat feature. Its heading uses the locally served Breakline Signature font in `css/fonts/`; the site owner confirmed a license for its use.
+The three configuration illustrations below it come from the supplied Figma design; the site owner confirmed permission to publish them, though their original sources are not recorded. Card headings use Konkhmer Sleokchher under the SIL Open Font License, included alongside the font.
 
 ## Navigation and saved information
 
