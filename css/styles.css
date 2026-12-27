@@ -1399,13 +1399,13 @@ body.about-mode main.about-main .about-feature {
   }
   .hero.about-hero {
     min-height: 0;
-    aspect-ratio: 768 / 1663;
+    aspect-ratio: 768 / 1470;
   }
   .hero.about-hero:after {
-    background: url("../images/about-hero-mobile.png") center top / 100% 100% no-repeat;
+    background: url("../images/about-hero-mobile.png?v=3") center top / 100% 100% no-repeat;
   }
   .hero.about-hero .inner {
-    top: 23%;
+    top: max(105px, 13%);
     left: 7.6%;
     width: 84%;
     transform: none;
