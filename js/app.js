@@ -1062,6 +1062,10 @@ function about() {
         <img src="images/about-wool-melton-title.svg" alt="" width="1360" height="234">
       </div>
       <img class="wool-melton-mobile" src="images/about-wool-melton-mobile.png" alt="A brown greatcoat over a snowy scene of soldiers. Battle Ready. Engineered for the Elements. Dense by Design. Durable by Nature. A Fabric Built for Service." width="768" height="1434" loading="lazy" decoding="async">
+      <div class="wool-melton-mobile-scene" aria-hidden="true">
+        <div class="wool-melton-mobile-coat-panel"></div>
+        <img src="images/about-wool-melton-coat.png" alt="" width="768" height="1152" loading="lazy" decoding="async">
+      </div>
       <div class="wool-melton-scene">
         <div class="wool-melton-photo">
           <img src="images/about-wool-melton-background.png" alt="Soldiers gathered in a snowy landscape" width="899" height="768" loading="lazy" decoding="async">
