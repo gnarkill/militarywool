@@ -1058,6 +1058,9 @@ function about() {
     </section>
     <section class="about-wool-melton" aria-labelledby="wool-melton-title">
       <h2 id="wool-melton-title" class="greatcoat-title-label">Wool Melton</h2>
+      <div class="wool-melton-mobile-title" aria-hidden="true">
+        <img src="images/about-wool-melton-title.svg" alt="" width="1360" height="234">
+      </div>
       <img class="wool-melton-mobile" src="images/about-wool-melton-mobile.png" alt="A brown greatcoat over a snowy scene of soldiers. Battle Ready. Engineered for the Elements. Dense by Design. Durable by Nature. A Fabric Built for Service." width="768" height="1434" loading="lazy" decoding="async">
       <div class="wool-melton-scene">
         <div class="wool-melton-photo">
