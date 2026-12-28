@@ -1038,6 +1038,24 @@ function about() {
       <span class="greatcoat-outline" aria-hidden="true"></span>
       </div>
     </section>
+    <section class="about-m36" aria-labelledby="m36-title">
+      <div class="m36-copy">
+        <h2 id="m36-title">Heer<br>Greatcoat <span class="greatcoat-title-label">M36</span></h2>
+        <ul class="m36-features">
+          <li>Bottle-green collar</li>
+          <li>Heavy field-grey wool</li>
+          <li>Deep turn-back cuffs</li>
+          <li>Double-breasted closure</li>
+          <li>Full-length construction</li>
+          <li>Dense field grey</li>
+        </ul>
+      </div>
+      <div class="m36-art">
+        <img class="m36-wordmark" src="images/about-m36-title.svg" alt="" width="842" height="484" loading="lazy" decoding="async">
+        <img class="m36-soldier" src="images/about-m36-soldier.png" alt="A seated man in winter military clothing holding binoculars" width="768" height="822" loading="lazy" decoding="async">
+        <img class="m36-coat" src="images/about-m36-coat.png" alt="A green double-breasted military greatcoat" width="768" height="1535" loading="lazy" decoding="async">
+      </div>
+    </section>
     <section class="panel"><div><h2>About the collection</h2>
       <p>Military Wool focuses on clothing from the World War II, Korean War, and Vietnam eras. It began with a practical question: how do you identify an old military coat—and know whether it will fit?</p>
       <p>The collection brings together photographs, markings, construction details, and measurements to make that research easier. It is a growing selection of surviving examples, rather than a complete uniform encyclopedia.</p></div>

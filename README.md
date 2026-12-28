@@ -34,6 +34,7 @@ Hero photo credits appear in the footer. The About page uses supplied desktop an
 The About page includes an interactive coat feature. Its heading uses the locally served Breakline Signature font in `css/fonts/`; the site owner confirmed a license for its use.
 The three configuration illustrations below it come from the supplied Figma design; the site owner confirmed permission to publish them, though their original sources are not recorded. Card headings use Konkhmer Sleokchher under the SIL Open Font License, included alongside the font.
 The British greatcoat section uses an image and outlined heading artwork supplied in a Figma design. It switches to the mobile layout at 1080px and below. Their original sources and publication permissions are not yet verified.
+The following M36 section uses user-supplied coat, soldier, and outlined title artwork; their original sources and publication permissions are not yet verified.
 
 ## Navigation and saved information
 
