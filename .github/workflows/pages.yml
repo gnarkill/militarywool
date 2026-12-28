@@ -1,0 +1,27 @@
+name: Validate website
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+      - name: Check generated deployment files
+        run: |
+          git diff --exit-code -- index.html pages sitemap.xml robots.txt
+          test -z "$(git ls-files --others --exclude-standard -- pages)"

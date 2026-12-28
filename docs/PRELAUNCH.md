@@ -13,14 +13,14 @@
 
 1. **Photo reuse rights:** `image-rights.csv` lists every catalog photograph, the hero photo, and the brand icon. All third-party photo permissions are marked unverified because no license or permission evidence is recorded in the project. For each photo, record applicable license terms, permission, or a documented public-domain basis; otherwise replace it with a cleared image or remove it. Do not infer permission from a dealer listing, a source credit, or the age of the depicted coat. No source owner has been contacted.
 2. **Visual checks:** browser access was unavailable. Check desktop and narrow-screen country navigation, cards, dialog scrolling/close controls, keyboard focus, and the longer “Fit reference” tab. Verify Back/Forward, saved coats, and cross-country comparisons in a real browser.
-3. **Hosted smoke test:** after choosing a host, verify HTTPS, the root homepage, image loading, old filename redirect with a route such as `#fr/guide`, and clipboard copying. Relative asset URLs support hosting in a subdirectory. No special route rewrite is needed because navigation uses hashes.
+3. **Hosted smoke test:** after choosing a host, verify HTTPS, the root homepage, image loading, old filename redirect with a route such as `#fr/guide`, and clipboard copying. Relative asset URLs support hosting in a subdirectory. No route rewrite is needed: canonical views are real HTML files in `pages/`, and old hash bookmarks remain supported.
 
 Photograph copyright background: https://www.copyright.gov/engage/photographers/
 The Navy policy page could not be retrieved during this pass; the hero photo remains unverified as well. This inventory is an evidence checklist, not a completed rights clearance.
 
 ## Deployment contents
 
-Publish `index.html`, `Quartermaster.html`, and the `css/`, `js/`, and `images/` folders. Keep internal documentation and temporary backups out of the deployment package. Choose the project root as the publishing directory, with no build command. The purchased domain is `militarywool.com`. Hosting and DNS configuration remain pending; no canonical URL or sitemap has been added yet.
+Run `npm ci`, `npm run build`, and `npm test`; publish `dist/` at the site root. The existing GitHub Pages configuration publishes the root of `main`; the new workflow validates builds, tests, and generated files without changing that deployment configuration. It includes the generated `pages/` files, `sitemap.xml`, and `robots.txt`, as well as the existing runtime assets and custom domain. Generated files are also committed for branch/root publishing. See README.md for the full deployment and Search Console checks.
 
 ## Local recovery copy
 

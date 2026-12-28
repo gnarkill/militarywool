@@ -1,12 +1,15 @@
 # Military Wool
 
-Domain: `militarywool.com` (purchased; hosting and DNS setup are separate).
+Domain: `https://militarywool.com` (GitHub Pages).
 
-Open `index.html` in your browser. This is a plain HTML, CSS, and JavaScript website; no installation, build step, or server is required. VS Code Live Server also works.
+Open `index.html` in your browser. The published site is plain HTML, CSS, and JavaScript; no server runtime is required. Run the build below after editing source files. VS Code Live Server also works.
 
 ## Project structure
 
-- `index.html`: page structure, navigation containers, dialog, and links to the stylesheet and scripts.
+- `templates/index.html`: editable page shell, navigation containers, dialog, and asset links.
+- `index.html` and `pages/`: generated HTML with rendered content and canonical metadata.
+- `scripts/`: static-page generation and crawlability/regression checks.
+- `sitemap.xml` and `robots.txt`: generated production crawl files.
 - `Quartermaster.html` and `js/legacy-entry.js`: compatibility redirect for old links; preserves the section hash.
 - `css/styles.css`: colors, typography, layouts, and responsive rules. The hero photo path is relative to this stylesheet (`../images/`).
 - `js/catalog.js`: photo paths and credits, original market references, and all 50 coat records across nine countries. Photo paths are relative to the HTML page (`images/`).
@@ -41,7 +44,7 @@ The Wool Melton section uses user-supplied historical imagery, a coat cutout, ou
 
 Country tabs scope the catalog, timeline, ID guide, sources, and sales archive. “All countries” combines the collection. The Sales archive opens to all countries from section navigation; choose a country tab to narrow it. Saved coats, comparison choices, fit measurements, units, and seller-message drafts are shared across countries and saved in this browser. They do not sync between devices. The fixed targets and field notes are presented as “Reference profile No. 01.” The original measurements remain visible as an anonymous reference case; relabeling does not remove them. The checker compares listings with that profile, not with a visitor’s body.
 
-Addresses such as `#uk/catalog`, `#all/guide`, `#fr/sources`, and `#all/sales` preserve the country and section. Sections are `catalog`, `timeline`, `guide`, `fit`, `saved`, `compare`, `sources`, `sales`, and `about`. Legacy links such as `#fit` still work with the U.S. context; old test-page links redirect to About.
+Static URLs such as `pages/uk-catalog.html` and `pages/garment-100.html` are shareable and indexable. Addresses such as `#uk/catalog`, `#all/guide`, `#fr/sources`, and `#all/sales` preserve the country and section. Sections are `catalog`, `timeline`, `guide`, `fit`, `saved`, `compare`, `sources`, `sales`, and `about`. Legacy links such as `#fit` still work with the U.S. context; old test-page links redirect to About.
 
 The timeline groups entries by approximate sorting decade and can be scoped using the country tabs. It displays each record's own date wording and opens the existing coat details. A sorting year is not an exact production date. Flag markers include selected period variants (such as U.S. star counts and Canadian, German, and Italian flags), but this is not an exhaustive historical flag guide. Timeline photographs are surviving-coat references, not verified photos of coats in wartime theatres. Country hero photographs provide period context and do not prove a catalog coat's exact pattern or combat use; their source and license records are in `docs/image-rights.csv`.
 
@@ -49,7 +52,13 @@ Browser storage is local to the origin. Switching from local files to a hosted s
 
 ## Sharing and validation
 
-To share or deploy the site, include `index.html`, the optional `Quartermaster.html` compatibility entry, and all three folders (`css`, `js`, and `images`), preserving their relative locations. Sending only the HTML no longer includes the whole website. You can ZIP the project folder.
+Run `npm ci`, `npm run build`, and `npm test` (Node.js 22 or newer). Publish the contents of `dist/` as the site root. The build includes `index.html`, `Quartermaster.html`, `CNAME`, `pages/`, `css/`, `js/`, `images/`, `sitemap.xml`, `robots.txt`, and `.nojekyll`. Internal docs and build dependencies stay out of the deployment artifact.
+
+GitHub Pages publishes the root of `main` using the existing branch publishing configuration. The workflow in `.github/workflows/pages.yml` validates builds, tests, and generated files on pushes and pull requests; it does not change Pages settings or create a second deployment. Generated `index.html`, `pages/`, `sitemap.xml`, and `robots.txt` are kept in the repository so the existing Pages deployment includes them. Regenerate and commit these files whenever content changes; edit `templates/index.html`, not the generated homepage.
+
+The sitemap includes the homepage, all country-scoped catalog/timeline/guide/sources/sales views, the shared About/fit/saved/compare views, and every garment ID from the catalog (currently 105 URLs, including 50 garments). Browser-local saved and comparison selections are never included in generated HTML. The old `Quartermaster.html` redirect is intentionally excluded and remains `noindex`; every canonical public page is indexable. Hash aliases and filter states are not separate sitemap URLs. No invented modification dates or priorities are emitted.
+
+After deployment, verify that `/sitemap.xml` returns HTTP 200 with an XML content type, `/robots.txt` returns HTTP 200 and references the HTTPS sitemap, and a garment URL loads directly. Resubmit `https://militarywool.com/sitemap.xml` in Search Console. Crawl access and sitemap validity make pages eligible for indexing; search engines decide whether and when to index them.
 
 The pre-launch checks cover JavaScript syntax, all country views and galleries in a simulated DOM, profile fit verdicts, unit conversion, local asset references, and the compatibility redirect. Country hero switching, attribution, and local image loading were checked in the browser; broader responsive layout checks remain outstanding.
 

@@ -1,3 +1,18 @@
+// Keep assets and links stable while navigating static pages with the History API.
+const siteBase = new URL('../', document.currentScript.src);
+document.querySelector('base').href = siteBase.href;
+const pageHref = (code, section) => new URL('pages/' +
+  (['fit', 'saved', 'compare', 'about'].includes(section) ? section : code + '-' + section) + '.html', siteBase).pathname;
+const garmentHref = id => new URL('pages/garment-' + id + '.html', siteBase).pathname;
+function setPageMetadata(path, title, description) {
+  document.title = title;
+  document.querySelector('link[rel="canonical"]').href = 'https://militarywool.com' + path;
+  document.querySelector('meta[name="description"]').content = description;
+  document.querySelector('meta[property="og:title"]').content = title;
+  document.querySelector('meta[property="og:description"]').content = description;
+  document.querySelector('meta[property="og:url"]').content = 'https://militarywool.com' + path;
+}
+
 const $ = s => document.querySelector(s),
   main = $('main'),
   dlg = $('dialog'),
@@ -262,9 +277,13 @@ function clearPair() {
 function sync() {
   save('pair', pair);
   head();
-  if (page === 0 || page === 3) results();
+  if ((page === 0 || page === 3) && !main.dataset.garmentId) results();
+  if (main.dataset.garmentId) {
+    $('.hero').hidden = true;
+    main.querySelector('#tools').innerHTML = actions(coats[main.dataset.garmentId]);
+  }
   if (page === 4) compare();
-  if (dlg.open) $('#tools').innerHTML = actions(coats[current])
+  if (dlg.open) dlg.querySelector('#tools').innerHTML = actions(coats[current])
 }
 
 function check(i) {
@@ -543,12 +562,12 @@ function setCountry(code) {
 function head() {
   $('#country-nav').innerHTML = Object.entries(countries).map(([code, c]) => {
     const count = Object.values(coats).filter(x => code === 'all' || x.country === code).length;
-    return '<a href="#' + code + '/catalog" ' + (country === code ? 'aria-current="page" class="active"' : '') +
+    return '<a href="' + pageHref(code, [0, 1, 5, 6, 8].includes(page) ? routes[page] : 'catalog') + '" ' + (country === code ? 'aria-current="page" class="active"' : '') +
       ' onclick="setCountry(\'' + code + '\');return false">' + c.name + '<span>' + count + '</span></a>';
   }).join('');
   $('#section-nav').innerHTML = [0, 6, 1, 2, 3, 8].map(i =>
-    '<button class="' + (page === i ? 'active' : '') + '" ' + (page === i ? 'aria-current="page"' : '') + ' onclick="go(' + i + ')">' +
-    (i === 3 ? ico('book') : i === 2 ? ico('fit') : '') + names[i] + (i === 3 ? ' (' + saved.length + ')' : '') + '</button>').join('');
+    '<a href="' + pageHref(i === 8 && page !== 8 ? 'all' : country, routes[i]) + '" class="section-link ' + (page === i ? 'active' : '') + '" ' + (page === i ? 'aria-current="page"' : '') + ' onclick="go(' + i + ');return false">' +
+    (i === 3 ? ico('book') : i === 2 ? ico('fit') : '') + names[i] + (i === 3 ? ' (' + saved.length + ')' : '') + '</a>').join('');
   $('#comp').setAttribute('aria-current', page === 4 ? 'page' : 'false');
   $('#comp').innerHTML = ico('compare') + 'Compare' + (pair.length ? ' (' + pair.length + ')' : '');
   const hero = $('.hero'),
@@ -588,7 +607,7 @@ function head() {
   $('.tray').hidden = !pair.length || page === 4;
   $('.tray').innerHTML = '<button onclick="go(4)">' + pair.length + ' of 2 selected</button><button class="primary" onclick="go(' +
     (pair.length === 2 ? 4 : 0) + ')">' + (pair.length === 2 ? 'Compare' : 'Pick another') + '</button><button aria-label="Clear selection" onclick="clearPair()">✕</button>';
-  $('#footer-about').href = '#' + country + '/about';
+  $('#footer-about').href = pageHref(country, 'about');
   $('#footer-about').setAttribute('aria-current', page === 7 ? 'page' : 'false');
 }
 
@@ -699,10 +718,10 @@ function renderTimeline() {
 }
 
 function card(c) {
-  return '<div class="card"><button class="pic" onclick="openCoat(' + c.i + ')">' + img(c.pics[0], c.t) +
-    '</button>' + bookmark(c.i) + '<div class="cardbody"><div class="country-label">' + countryName(c) +
-    '</div><div class="row"><small>' + c.b + '</small><span class="meta">' + c.d + '</span></div><h3><button class="bare" onclick="openCoat(' + c.i + ')">' +
-    c.t + '</button></h3><div class="sub">' + c.m + '</div>' + (c.service ? '<div class="service-label">' + c.service + '</div>' : '') +
+  return '<div class="card"><a class="pic" href="' + garmentHref(c.i) + '" onclick="openCoat(' + c.i + ');return false">' + img(c.pics[0], c.t) +
+    '</a>' + bookmark(c.i) + '<div class="cardbody"><div class="country-label">' + countryName(c) +
+    '</div><div class="row"><small>' + c.b + '</small><span class="meta">' + c.d + '</span></div><h3><a class="bare" href="' + garmentHref(c.i) + '" onclick="openCoat(' + c.i + ');return false">' +
+    c.t + '</a></h3><div class="sub">' + c.m + '</div>' + (c.service ? '<div class="service-label">' + c.service + '</div>' : '') +
     '</div><div class="row cardfoot"><b>' + priceText(c) + '</b>' + check(c.i) + '</div></div>';
 }
 
@@ -752,11 +771,11 @@ function results() {
 }
 
 function photo(j) {
-  const c = coats[current],
+  const c = coats[!dlg.open && main.dataset.garmentId ? main.dataset.garmentId : current],
     f = c.pics[j],
     url = photos[f][1],
     credit = photos[f][2] || 'Photo source · ' + new URL(url).hostname.replace('www.', '');
-  $('#gallery').innerHTML = '<button class="big" aria-label="Toggle photo size" onclick="this.classList.toggle(\'zoom\')">' + img(f, c.t + ' reference ' + (j + 1)) +
+  (dlg.open ? dlg : main).querySelector('#gallery').innerHTML = '<button class="big" aria-label="Toggle photo size" onclick="this.classList.toggle(\'zoom\')">' + img(f, c.t + ' reference ' + (j + 1)) +
     '</button><div class="thumbs">' + c.pics.map((v, k) => '<button aria-label="View photo ' + (k + 1) + '" aria-pressed="' + (j === k) + '" onclick="photo(' + k + ')" class="' + (j === k ? 'current' : '') + '">' + img(v, 'Photo ' + (k + 1)) + '</button>').join('') +
     '</div><div class="sub">' + (j + 1) + ' / ' + c.pics.length + ' · ' + link(url, credit) +
     '<p>Reference photographs may show different surviving examples. Read the dating notes and the linked source.</p></div>';
@@ -768,7 +787,7 @@ function openCoat(i) {
   const c = coats[i];
   $('#inside').innerHTML = '<div class="detail"><div class="gallery" id="gallery"></div><article><div class="country-label">' + countryName(c) +
     '</div><small>' + serviceText(c) + ' · ' + c.d + '</small><h2 id="coat-title">' + c.t + '</h2><p>' + c.r + ' &nbsp;·&nbsp; ' + c.m +
-    '</p><div class="actions" id="tools">' + actions(c) + '</div><h4>What to look for</h4><p>' + c.id + '</p><h4>Dating & variations</h4><p>' + c.tip +
+    '</p><p><a href="' + garmentHref(c.i) + '">Permanent link to this garment</a></p><div class="actions" id="tools">' + actions(c) + '</div><h4>What to look for</h4><p>' + c.id + '</p><h4>Dating & variations</h4><p>' + c.tip +
     '</p><div class="fitbox"><h4>Reference fit · profile No. 01</h4>' + c.fit + '</div><h3>' + priceText(c) + '</h3><div class="sub">' +
     (c.p ? 'Estimated USD shopping range' + (c.limitedEvidence ? ' · Limited evidence' : '') : 'No USD buying range established') +
     ' · <a href="#' + country + '/sources" onclick="go(5);return false">Price notes</a></div>' +
@@ -776,8 +795,8 @@ function openCoat(i) {
     coatSales(c) +
     '<div class="actions">' + listing(c) + listing(c, true) + '</div>' + sourceLinks(c) +
     '<p class="sub section">Search terms: ' + c.q + '</p></article></div>';
-  photo(0);
   if (!dlg.open) dlg.showModal();
+  photo(0);
   dlg.scrollTop = 0;
 }
 
@@ -1107,16 +1126,19 @@ const routes = ['catalog', 'guide', 'fit', 'saved', 'compare', 'sources', 'timel
 function go(n, reset = false, updateHistory = true, moveFocus = true) {
   if (!Number.isInteger(n) || !routes[n]) n = 0;
   dlg.close();
+  delete main.dataset.garmentId;
   if (n === 8 && page !== 8 && updateHistory) country = 'all';
   if (reset || (n !== page && [0, 3].includes(n))) F = {};
   page = n;
   main.classList.toggle('about-main', page === 7);
   document.body.classList.toggle('about-mode', page === 7);
-  const hash = '#' + country + '/' + routes[n];
-  if (updateHistory && location.hash !== hash) history.pushState(null, '', hash);
+  const path = pageHref(country, routes[n]);
+  const destination = location.protocol === 'file:' ? '#' + country + '/' + routes[n] : path;
+  if (updateHistory && location.pathname + location.hash !== path) history.pushState(null, '', destination);
   head();
   [catalog, guide, fit, catalog, compare, sources, renderTimeline, about, salesArchive][page]();
   document.title = page === 7 ? 'About · Military Wool' : names[page] + ' · ' + ([2, 3, 4].includes(page) ? 'All countries' : countries[country].name) + ' · Military Wool';
+  setPageMetadata(path, document.title, page === 7 ? 'Preserving the story of military wool clothing.' : names[page] + ' · ' + countries[country].name + '. ' + countries[country].note);
   if (moveFocus) main.focus({
     preventScroll: true
   });
@@ -1124,14 +1146,30 @@ function go(n, reset = false, updateHistory = true, moveFocus = true) {
 }
 
 function restoreRoute(moveFocus = true) {
-  const parts = location.hash.slice(1).split('/');
+  // Hash routes remain supported for existing bookmarks.
+  const filename = location.pathname.split('/').pop().replace(/\.html$/, '');
+  const garment = !location.hash && /^garment-(\d+)$/.exec(filename);
+  let parts = location.hash ? location.hash.slice(1).split('/') : filename.split('-');
+  if (garment && Object.hasOwn(coats, garment[1])) parts = [coats[garment[1]].country, 'catalog'];
   const next = parts.length === 2 && Object.hasOwn(countries, parts[0]) ? parts[0] : 'us';
   if (next !== country) F = {};
   country = next;
   const section = parts.length === 2 ? parts[1] : parts[0];
-  if (section === 'test') history.replaceState(null, '', '#' + country + '/about');
   const n = routes.indexOf(section === 'test' ? 'about' : section);
   go(n < 0 ? 0 : n, false, false, moveFocus);
+  if (garment && Object.hasOwn(coats, garment[1])) {
+    const c = coats[garment[1]];
+    openCoat(c.i);
+    dlg.close();
+    main.dataset.garmentId = c.i;
+    main.innerHTML = $('#inside').innerHTML;
+    $('#inside').innerHTML = '';
+    $('.hero').hidden = true;
+    setPageMetadata(garmentHref(c.i), c.t + ' · Military Wool', c.id);
+  } else if (!location.hash && (!filename || filename === 'index')) {
+    setPageMetadata(new URL('.', siteBase).pathname, document.title, countries.us.note);
+  }
 }
 window.addEventListener('hashchange', () => restoreRoute());
+window.addEventListener('popstate', () => restoreRoute());
 restoreRoute(false);
