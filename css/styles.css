@@ -1288,9 +1288,9 @@ main.about-main { padding-top: 0; }
 .wool-melton-title-panel { position: relative; z-index: 1; aspect-ratio: 974 / 97; background: linear-gradient(to bottom, rgba(200, 200, 200, .9), rgba(224, 224, 224, .9) 25%); }
 .wool-melton-title-panel img { position: absolute; display: block; top: 50%; left: calc(24% + 40px); width: 47%; height: auto; transform: translateY(-50%); }
 @media (max-width: 750px) {
- .about-wool-melton { margin-top: calc(-17.099vw - 1px); padding-bottom: 0; }
+ .about-wool-melton { margin-top: calc(-17.099vw - 1px); padding: 13vw 0 0; background: #e0e0e0 url("../images/about-wool-melton-mobile.png") no-repeat center top / 100% auto; }
  .wool-melton-mobile { display: block; width: 100%; height: auto; }
- .wool-melton-mobile-title { position: absolute; inset: 0 0 auto; aspect-ratio: 440 / 106; display: flex; align-items: center; justify-content: center; }
+ .wool-melton-mobile-title { position: absolute; inset: 0 0 auto; height: calc(13vw + 24.09vw); padding-top: 13vw; display: flex; align-items: center; justify-content: center; }
  .wool-melton-mobile-title::before { content: ""; position: absolute; z-index: 1; inset: 0; background: rgba(224, 224, 224, .9); }
  .wool-melton-mobile-title img { position: relative; z-index: 3; display: block; width: 86%; height: auto; }
  .wool-melton-scene, .wool-melton-title-panel { display: none; }
