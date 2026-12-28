@@ -1056,6 +1056,26 @@ function about() {
         <img class="m36-coat" src="images/about-m36-coat.png" alt="A green double-breasted military greatcoat" width="768" height="1535" loading="lazy" decoding="async">
       </div>
     </section>
+    <section class="about-wool-melton" aria-labelledby="wool-melton-title">
+      <h2 id="wool-melton-title" class="greatcoat-title-label">Wool Melton</h2>
+      <img class="wool-melton-mobile" src="images/about-wool-melton-mobile.png" alt="A brown greatcoat over a snowy scene of soldiers. Battle Ready. Engineered for the Elements. Dense by Design. Durable by Nature. A Fabric Built for Service." width="768" height="1434" loading="lazy" decoding="async">
+      <div class="wool-melton-scene">
+        <div class="wool-melton-photo">
+          <img src="images/about-wool-melton-background.png" alt="Soldiers gathered in a snowy landscape" width="899" height="768" loading="lazy" decoding="async">
+        </div>
+        <div class="wool-melton-banner">
+          <div class="wool-melton-banner-copy">
+            <p class="wool-melton-slogan">Battle Ready</p>
+            <p class="wool-melton-description">Engineered for the Elements.<br>Dense by Design. Durable by Nature.<br>A Fabric Built for Service.</p>
+            <p class="wool-melton-slogan wool-melton-legacy">Centuries of Proven Performance.</p>
+          </div>
+        </div>
+        <img class="wool-melton-coat" src="images/about-wool-melton-coat.png" alt="An olive-brown double-breasted military greatcoat" width="768" height="1152" loading="lazy" decoding="async">
+      </div>
+      <div class="wool-melton-title-panel">
+        <img src="images/about-wool-melton-title.svg" alt="" width="1360" height="234" loading="lazy" decoding="async">
+      </div>
+    </section>
     <section class="panel"><div><h2>About the collection</h2>
       <p>Military Wool focuses on clothing from the World War II, Korean War, and Vietnam eras. It began with a practical question: how do you identify an old military coat—and know whether it will fit?</p>
       <p>The collection brings together photographs, markings, construction details, and measurements to make that research easier. It is a growing selection of surviving examples, rather than a complete uniform encyclopedia.</p></div>
