@@ -1273,7 +1273,23 @@ main.about-main { padding-top: 0; }
  .m36-soldier { left: 0; bottom: 14%; width: 48%; }
  .m36-coat { right: 3%; top: 30%; width: 42%; }
 }
-.about-wool-melton { position: relative; width: 100vw; margin-top: -9.802vw; margin-left: calc(50% - 50vw); padding-bottom: 2vw; background: #faf9f5; color: #000; }
+.about-usn { position: relative; width: 100vw; margin-top: -9.802vw; margin-left: calc(50% - 50vw); aspect-ratio: 1920 / 881; background: #fff; }
+.about-usn img { display: block; height: auto; }
+.usn-blueprint, .usn-title, .usn-kersey, .usn-button { position: absolute; }
+.usn-blueprint { top: 4.65%; left: 2.5%; width: 63.65%; }
+.usn-title { top: 28.83%; left: 68.44%; width: 27.42%; margin: 0; }
+.usn-title img { width: 100%; }
+.usn-kersey { top: 53.69%; left: 68.02%; width: 12.11%; }
+.usn-button { top: 70.49%; right: 0; width: 35.05%; }
+@media (max-width: 750px) {
+ .about-usn { display: grid; justify-items: center; gap: 12px; margin-top: 0; padding: 20px 4%; aspect-ratio: auto; }
+ .usn-blueprint, .usn-title, .usn-kersey, .usn-button { position: static; }
+ .usn-blueprint { width: 100%; }
+ .usn-title { width: min(56%, 300px); }
+ .usn-kersey { width: min(25%, 130px); }
+ .usn-button { width: min(85%, 450px); }
+}
+.about-wool-melton { position: relative; width: 100vw; margin-left: calc(50% - 50vw); padding-bottom: 2vw; background: #faf9f5; color: #000; }
 .wool-melton-mobile, .wool-melton-mobile-title, .wool-melton-mobile-scene { display: none; }
 .wool-melton-scene { position: relative; aspect-ratio: 974 / 437; }
 .wool-melton-photo { position: absolute; inset: 0 0 -22.2% 24%; overflow: hidden; mask-image: linear-gradient(to right, transparent, #000 16%); }
@@ -1288,7 +1304,7 @@ main.about-main { padding-top: 0; }
 .wool-melton-title-panel { position: relative; z-index: 1; aspect-ratio: 974 / 97; background: linear-gradient(to bottom, rgba(200, 200, 200, .9), rgba(224, 224, 224, .9) 25%); }
 .wool-melton-title-panel img { position: absolute; display: block; top: 50%; left: calc(24% + 40px); width: 47%; height: auto; transform: translateY(-50%); }
 @media (max-width: 750px) {
- .about-wool-melton { margin-top: calc(-17.099vw - 1px); padding: 13vw 0 0; background: #e0e0e0 url("../images/about-wool-melton-mobile.png") no-repeat center top / 100% auto; }
+ .about-wool-melton { padding: 13vw 0 0; background: #e0e0e0 url("../images/about-wool-melton-mobile.png") no-repeat center top / 100% auto; }
  .wool-melton-mobile { display: block; width: 100%; height: auto; }
  .wool-melton-mobile-title { position: absolute; inset: 0 0 auto; height: calc(13vw + 24.09vw); padding-top: 13vw; display: flex; align-items: center; justify-content: center; }
  .wool-melton-mobile-title::before { content: ""; position: absolute; z-index: 1; inset: 0; background: rgba(224, 224, 224, .9); }
