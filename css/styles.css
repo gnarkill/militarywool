@@ -549,9 +549,12 @@ body:has(dialog[open]) {
   position: sticky;
   top: 10px;
   margin: 10px 10px -48px auto;
+  width: 40px;
+  height: 40px;
   padding: 8px;
+  justify-content: center;
   z-index: 4;
-  border-radius: 50%
+  border-radius: 6px
 }
 
 .detail {
