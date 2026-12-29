@@ -1268,7 +1268,7 @@ main.about-main { padding-top: 0; }
  .m36-copy { position: relative; top: auto; left: auto; width: min(90%, 500px); margin: 0 auto 24px; grid-template-columns: 1fr; gap: 18px; }
  .m36-copy h2 { font-size: 24px; }
  .m36-features { grid-auto-flow: row; grid-template-rows: none; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 14px; font-size: clamp(19px, 5vw, 25px); }
- .m36-art { position: relative; inset: auto; aspect-ratio: 393 / 480; background: linear-gradient(to bottom, #f3eee5 0 81%, #b44739 81% 86%, #faf9f5 86%); }
+ .m36-art { position: relative; inset: auto; aspect-ratio: 393 / 480; background: linear-gradient(to bottom, #f3eee5 0 81%, #b44739 81% 86%, #fff 86%); }
  .m36-wordmark { left: 13%; top: 4%; width: 74%; }
  .m36-soldier { left: 0; bottom: 14%; width: 48%; }
  .m36-coat { right: 3%; top: 30%; width: 42%; }
