@@ -1843,6 +1843,14 @@ body.about-mode main.about-main .about-feature {
   .hero.about-hero .inner {
     aspect-ratio: 5 / 4
   }
+  body.about-mode .hero.about-hero .homepage-title-art {
+    width: 86%;
+    height: auto;
+    aspect-ratio: 5 / 1;
+  }
+  body.about-mode .hero.about-hero .homepage-title-subtitle {
+    top: 80%;
+  }
   body.about-mode main.about-main .about-feature {
     padding-top: 6px;
   }
