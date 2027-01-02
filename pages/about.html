@@ -21,22 +21,28 @@
 <body class="about-mode">
 <a class="skip-link" href="#main" onclick="main.focus();return false">Skip to content</a>
 <header>
-<button class="brand" onclick="go(0,true)">
-<img class="brand-logo" src="images/militarywool-logo-white.svg" alt="" width="48" height="48">Military Wool</button>
+<button class="brand" onclick="country='us';go(0,true)">
+<img class="brand-logo" src="images/homepage-design/brand-mark.svg" alt="" width="48" height="48"><span class="brand-name">Military Wool</span></button>
 
-<a aria-current="false" class="btn" href="pages/compare.html" onclick="go(4);return false" id="comp"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 4H3v16h6zM15 4h6v16h-6z" /></svg>Compare</a>
 </header>
-<nav id="section-nav" aria-label="Sections"><a href="/pages/us-catalog.html" class="section-link" onclick="go(0);return false">Catalog</a><a href="/pages/us-timeline.html" class="section-link" onclick="go(6);return false">Timeline</a><a href="/pages/us-guide.html" class="section-link" onclick="go(1);return false">ID guide</a><a href="/pages/fit.html" class="section-link" onclick="go(2);return false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 15L15 2l7 7L9 22zM6 11l3 3m0-6 2 2m1-5 3 3" /></svg>Fit reference</a><a href="/pages/saved.html" class="section-link" onclick="go(3);return false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 3h14v18l-7-5-7 5z" /></svg>Saved (0)</a><a href="/pages/all-sales.html" class="section-link" onclick="go(8);return false">Sales archive</a></nav>
+<nav id="section-nav" aria-label="Sections"><a href="/pages/us-catalog.html" class="section-link" onclick="go(0);return false">Catalog</a><a href="/pages/us-guide.html" class="section-link" onclick="country='us';go(1);return false">ID guide</a><a href="/pages/fit.html" class="section-link" onclick="go(2);return false">Fit reference</a></nav>
 <div style="--hero-image:url(&quot;../images/about-hero-banner.png?v=2&quot;);--hero-position:center" class="hero about-hero">
 <div class="inner">
 <div class="eyebrow"></div>
-<picture><source media="(max-width: 640px)" srcset="images/about-hero-title-mobile.svg"><img class="about-hero-title" src="images/about-hero-title.svg" alt="" aria-hidden="true" width="641" height="119"></picture>
+<div class="homepage-title-art" aria-hidden="true">
+<img class="homepage-title-history" src="images/homepage-design/title-history.svg" alt="" width="456" height="85">
+<img class="homepage-title-subtitle" src="images/homepage-design/title-subtitle.svg" alt="" width="682" height="33">
+<img class="homepage-title-uniform" src="images/homepage-design/title-uniform.svg" alt="" width="308" height="102">
+</div>
 <h1 id="about-title">A History in Uniform.</h1>
 <p>Preserving the story of military wool clothing</p>
 </div>
+<div class="homepage-soldier" aria-hidden="true">
+<img src="images/homepage-design/winter-soldier.png" alt="" width="1086" height="1448">
 </div>
-<div hidden class="country-bar"><nav id="country-nav" aria-label="Country collections"><a href="/pages/all-catalog.html" onclick="setCountry('all');return false">All countries<span>50</span></a><a href="/pages/us-catalog.html" aria-current="page" class="active" onclick="setCountry('us');return false">United States<span>25</span></a><a href="/pages/uk-catalog.html" onclick="setCountry('uk');return false">United Kingdom<span>4</span></a><a href="/pages/ca-catalog.html" onclick="setCountry('ca');return false">Canada<span>3</span></a><a href="/pages/de-catalog.html" onclick="setCountry('de');return false">Germany<span>5</span></a><a href="/pages/su-catalog.html" onclick="setCountry('su');return false">Soviet Union<span>2</span></a><a href="/pages/au-catalog.html" onclick="setCountry('au');return false">Australia<span>4</span></a><a href="/pages/fr-catalog.html" onclick="setCountry('fr');return false">France<span>3</span></a><a href="/pages/it-catalog.html" onclick="setCountry('it');return false">Italy<span>2</span></a><a href="/pages/jp-catalog.html" onclick="setCountry('jp');return false">Japan<span>2</span></a></nav></div>
-<noscript><p class="storage-status">Browse the links below. Enable JavaScript for filters, saved coats, comparisons, and interactive tools.</p></noscript>
+</div>
+<div hidden class="country-bar"><nav id="country-nav" aria-label="Country collections"><a href="/pages/all-catalog.html" onclick="setCountry('all',true);return false">All countries<span>40</span></a><a href="/pages/us-catalog.html" aria-current="page" class="active" onclick="setCountry('us',true);return false">United States<span>15</span></a><a href="/pages/uk-catalog.html" onclick="setCountry('uk',true);return false">United Kingdom<span>4</span></a><a href="/pages/ca-catalog.html" onclick="setCountry('ca',true);return false">Canada<span>3</span></a><a href="/pages/de-catalog.html" onclick="setCountry('de',true);return false">Germany<span>5</span></a><a href="/pages/su-catalog.html" onclick="setCountry('su',true);return false">Soviet Union<span>2</span></a><a href="/pages/au-catalog.html" onclick="setCountry('au',true);return false">Australia<span>4</span></a><a href="/pages/fr-catalog.html" onclick="setCountry('fr',true);return false">France<span>3</span></a><a href="/pages/it-catalog.html" onclick="setCountry('it',true);return false">Italy<span>2</span></a><a href="/pages/jp-catalog.html" onclick="setCountry('jp',true);return false">Japan<span>2</span></a></nav></div>
+<noscript><p class="storage-status">Browse the links below. Enable JavaScript for filters and interactive tools.</p></noscript>
 <main class="about-main" id="main" tabindex="-1"><article class="about-page" aria-labelledby="about-title">
     <section class="about-feature" aria-labelledby="about-feature-title">
     <h2 id="about-feature-title">Designed for <em>Duty</em><br>Built to Endure</h2>
@@ -169,7 +175,7 @@
     </section>
     <section class="panel"><h2>How to use the guide</h2>
       <p>Browse by country or choose All countries to explore the whole collection. The timeline places entries in their approximate periods. Open a coat to examine its photographs, identification notes, and sources.</p>
-      <p>Select two coats to compare them side by side, or bookmark examples to revisit. The ID guide explains useful details such as labels, stamps, and period sizing. Follow More photos &amp; references to inspect examples on other websites.</p>
+      <p>The ID guide explains useful details such as labels, stamps, and period sizing. Follow More photos &amp; references to inspect examples on other websites.</p>
       <p>The fit notes use <b>Reference profile No. 01</b>, an anonymous case study. Its measurements illustrate how garments compare; they do not prescribe a size for every visitor. Compare an actual garment with a similar piece that fits you.</p>
       <div class="actions"><button onclick="setCountry('all')">Browse the collection</button><button onclick="go(1)">Open the ID guide</button><button onclick="go(2)">Fit reference</button></div>
     </section>
@@ -183,11 +189,9 @@
 <p id="storage-status" class="storage-status" role="status" hidden>
 </p>
 <footer>Military Wool &#160; / &#160; International collection &#160; &#160; <a href="pages/all-sales.html" onclick="go(8);return false">Sales archive</a> &#160; · &#160; <a aria-current="page" id="footer-about" href="/pages/about.html" onclick="go(7);return false">About</a>
-<p class="credit">Hero photo: <a aria-label="Photo credit: AI-extended hero. A decorative AI extension of the supplied shipboard photograph; not an unaltered historical image." class="credit-source" href="images/about-hero.jpg" target="_blank" rel="noreferrer">AI-extended hero</a> <span class="credit-divider" aria-hidden="true" hidden>·</span> <span class="credit-license" hidden></span><span class="credit-changes" hidden> · Recompressed</span></p>
 <p>Field guide edition · December 2026. Photographs belong to their respective owners.</p>
 <p>Bookmarks, comparison choices, entered measurements, and seller-message drafts are stored in this browser. They are not synced between devices. No account is required.</p>
 </footer>
-<div class="tray row" hidden><button onclick="go(4)">0 of 2 selected</button><button class="primary" onclick="go(0)">Pick another</button><button aria-label="Clear selection" onclick="clearPair()">✕</button></div>
 <dialog aria-labelledby="coat-title">
 <button class="close" aria-label="Close" onclick="dlg.close()">✕</button>
 <div id="inside">

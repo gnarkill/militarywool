@@ -8,11 +8,11 @@ mkdirSync('pages', { recursive: true });
 for (const path of paths) {
   const { document } = render(path);
   document.querySelector('base').setAttribute('href', path === '/' ? './' : '../');
-  document.querySelector('noscript').innerHTML = '<p class="storage-status">Browse the links below. Enable JavaScript for filters, saved coats, comparisons, and interactive tools.</p>';
+  document.querySelector('noscript').innerHTML = '<p class="storage-status">Browse the links below. Enable JavaScript for filters and interactive tools.</p>';
   // Hash links inside rendered reference text also get real crawlable destinations.
   for (const a of document.querySelectorAll('a[href^="#"]')) {
     const match = /^#([a-z]+)\/([a-z]+)$/.exec(a.getAttribute('href'));
-    if (match) a.setAttribute('href', 'pages/' + (['fit','saved','compare','about'].includes(match[2]) ? match[2] : match[1] + '-' + match[2]) + '.html');
+    if (match) a.setAttribute('href', 'pages/' + (['fit','about'].includes(match[2]) ? match[2] : match[1] + '-' + match[2]) + '.html');
   }
   writeFileSync(path === '/' ? 'index.html' : path.slice(1), document.toString().trimEnd() + '\n');
 }
@@ -23,7 +23,7 @@ writeFileSync('robots.txt', 'User-agent: *\nAllow: /\n\nSitemap: ' + origin + '/
 // Only publish runtime files, never internal documentation or build dependencies.
 rmSync('dist', { recursive: true, force: true });
 mkdirSync('dist');
-for (const name of ['index.html', 'Quartermaster.html', 'CNAME', 'pages', 'css', 'js', 'images', 'sitemap.xml', 'robots.txt']) {
+for (const name of ['index.html', 'Militarywool.html', 'Quartermaster.html', 'CNAME', 'pages', 'css', 'js', 'images', 'sitemap.xml', 'robots.txt']) {
   cpSync(name, 'dist/' + name, { recursive: true });
 }
 writeFileSync('dist/.nojekyll', '');

@@ -46,7 +46,11 @@ test('every deployed page has rendered content, canonical metadata, and working 
       assert.match(document.querySelector('main').textContent, /What to look for/);
     }
   }
-  for (const path of paths) assert.ok(incoming.has(path), 'No crawlable inbound link: ' + path);
+  // These timeline routes and the two retired catalog entries remain available by direct URL.
+  const directRoutes = /^\/pages\/(?:(?:all|us|uk|de)-timeline|garment-(?:10|15))\.html$/;
+  for (const path of paths) {
+    if (!directRoutes.test(path)) assert.ok(incoming.has(path), 'No crawlable inbound link: ' + path);
+  }
 });
 
 test('legacy routes, static route hydration, history, catalog filters and garment tools still work', () => {
@@ -55,6 +59,15 @@ test('legacy routes, static route hydration, history, catalog filters and garmen
     const { document } = render(path, html);
     assert.equal(document.querySelector('link[rel="canonical"]').href, origin + path);
   }
+  for (const path of ['/', '/index.html']) {
+    const home = render(path);
+    assert.equal(home.run('country'), 'us');
+    assert.equal(home.document.querySelector('#main h2').textContent, 'U.S. Wool Outerwear');
+  }
+  const allCountries = render('/pages/all-catalog.html');
+  assert.equal(allCountries.run('country'), 'all');
+  allCountries.run(allCountries.document.querySelector('.brand').getAttribute('onclick'));
+  assert.equal(allCountries.location.pathname, '/pages/us-catalog.html');
   const app = render('/#uk/catalog');
   assert.equal(app.run('country'), 'uk');
   app.run('go(1)');
@@ -66,14 +79,57 @@ test('legacy routes, static route hydration, history, catalog filters and garmen
   app.run("setCountry('all'); go(0); F.q='zzzz-no-match'; results()");
   assert.match(app.document.querySelector('#count').textContent, /^0 /);
   const garment = render('/pages/garment-0.html');
-  garment.run('toggle(0); choose(0); photo(1)');
-  assert.ok(garment.run('saved.includes(0) && pair.includes(0)'));
+  assert.equal(garment.document.querySelector('.garment-back a').getAttribute('href'), '/pages/us-catalog.html');
+  garment.run('photo(1)');
   assert.equal(garment.document.querySelector('.hero').hidden, true);
-  assert.match(garment.document.querySelector('main #tools').textContent, /Saved/);
-  garment.run('openCoat(1); photo(1); toggle(1); dlg.close(); photo(0)');
+  assert.equal(garment.document.querySelector('main #tools'), null);
+  garment.run('openCoat(1); photo(1); dlg.close(); photo(0)');
   assert.ok(garment.document.querySelector('main #gallery img'));
   garment.run('go(0)');
   assert.ok(garment.document.querySelector('#results'));
   const legacy = render('/#test');
   assert.equal(legacy.run('page'), 7);
+});
+
+test('homepage uses the linked Figma shell and its compact filters', () => {
+  const app = render('/pages/us-catalog.html');
+  assert.ok(app.document.body.classList.contains('homepage-mode'));
+  assert.equal(app.document.querySelectorAll('#section-nav a').length, 3);
+  assert.equal(app.document.querySelectorAll('.filters select').length, 4);
+  assert.equal(app.document.querySelector('[aria-label="All countries"] option[selected]').textContent, 'United States');
+  assert.equal(app.document.querySelector('.search, #more'), null);
+  assert.equal(app.document.querySelectorAll('.homepage-title-art img, .homepage-soldier').length, 4);
+  assert.match(readFileSync('css/styles.css', 'utf8'), /body\.homepage-mode #country-nav\s*{[^}]*flex-wrap:\s*wrap[^}]*overflow:\s*visible/s);
+  assert.match(readFileSync('css/styles.css', 'utf8'), /@media\(max-width:640px\)[\s\S]*body\.homepage-mode #country-nav\s*{[^}]*overflow-x:\s*auto/s);
+  assert.match(app.document.querySelector('.brand-logo').getAttribute('src'), /homepage-design\/brand-mark\.svg/);
+  assert.doesNotMatch(app.document.querySelector('footer').textContent, /Sources & price notes/);
+  assert.match(app.document.querySelector('footer').textContent, /International collection/);
+});
+
+test('Figma catalog previews link to their coats without card controls, on the catalog only', () => {
+  const app = render('/pages/all-catalog.html');
+  const cards = [...app.document.querySelectorAll('.design-card')];
+  assert.equal(cards.length, 17);
+  for (const [id, image] of [
+    [0, 'roll-collar'], [1, 'navy-ten-button'], [2, 'marine-forest-green'],
+    [3, 'air-force-blue-greatcoat'], [5, 'navy-officers-reefer'],
+    [6, 'army-ag44'], [7, 'army-short-doeskin'], [8, 'navy-eight-button'],
+    [9, 'navy-bridge-coat'], [16, 'marine-officers-overcoat'],
+    [17, 'army-officers-greatcoat'], [18, 'army-waac-wac'], [19, 'navy-waves-overcoat'], [20, 'army-mackinaw'],
+    [23, 'army-field-overcoat'], [102, 'raf'], [120, 'heer-m36']
+  ]) {
+    const card = cards.find(node => node.querySelector('a').getAttribute('href') === `/pages/garment-${id}.html`);
+    assert.ok(card, `catalog card for ${id}`);
+    assert.match(card.querySelector('img').getAttribute('src'), new RegExp(image));
+    assert.equal(card.querySelector('button'), null);
+  }
+  assert.ok(app.document.querySelector('.card'));
+  for (const link of app.document.querySelectorAll('#results .grid a')) {
+    assert.match(link.getAttribute('href'), /^\/pages\/garment-\d+\.html$/);
+    assert.equal(link.getAttribute('onclick'), null);
+  }
+  assert.equal(app.document.querySelector('.card button, #comp, .tray'), null);
+  const garment = render('/pages/garment-0.html');
+  assert.equal(garment.document.body.classList.contains('homepage-mode'), false);
+  assert.equal(garment.document.querySelectorAll('.design-card').length, 0);
 });

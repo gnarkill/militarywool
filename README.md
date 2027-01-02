@@ -10,12 +10,12 @@ Open `index.html` in your browser. The published site is plain HTML, CSS, and Ja
 - `index.html` and `pages/`: generated HTML with rendered content and canonical metadata.
 - `scripts/`: static-page generation and crawlability/regression checks.
 - `sitemap.xml` and `robots.txt`: generated production crawl files.
-- `Quartermaster.html` and `js/legacy-entry.js`: compatibility redirect for old links; preserves the section hash.
+- `Militarywool.html` opens the homepage. `Quartermaster.html` preserves old links. Both use `js/legacy-entry.js` to preserve the query string and section hash.
 - `css/styles.css`: colors, typography, layouts, and responsive rules. The hero photo path is relative to this stylesheet (`../images/`).
 - `js/catalog.js`: photo paths and credits, original market references, and all 50 coat records across nine countries. Photo paths are relative to the HTML page (`images/`).
 - `js/identification.js`: U.S. stamp and label photographs, period sizing explanations, trouser notes, and source links. Loaded before `app.js`.
 - `js/sales.js`: curated records of confirmed completed sales, loaded before `app.js`.
-- `js/app.js`: country navigation, filters, chronological timeline, identification guides, saved coats, comparison, fit tools, sales archive, About page, and browser storage.
+- `js/app.js`: country navigation, filters, chronological timeline, identification guides, fit tools, sales archive, About page, and browser storage.
 - `images/`: catalog photographs, country-specific period hero photographs, and About-page images. Larger images are resized/recompressed for web delivery.
 
 Load `catalog.js`, `identification.js`, and `sales.js` before `app.js`, after the page markup, as shown in the HTML. These are ordinary scripts, so they work when opening the HTML directly from disk.
@@ -24,7 +24,9 @@ Load `catalog.js`, `identification.js`, and `sales.js` before `app.js`, after th
 
 To change the appearance, edit `css/styles.css`. To change coat descriptions or add entries, edit the `records` collection in `js/catalog.js`. To change interactions or country introductions, edit `js/app.js`.
 
-Each coat needs a unique numeric `coatId`. Keep existing IDs unchanged because bookmarks and guide comparisons refer to them. Include a country code (`us`, `uk`, `ca`, `de`, `su`, `au`, `fr`, `it`, or `jp`), photo keys, sorting year, and `materialCategory` (`shell` or `liner`). Add images to `images/` and their paths and source credits to `photos` in `catalog.js`.
+The catalog previews a Figma card design for the roll-collar overcoat, Heer M36 greatcoat, and RAF greatcoat (`designCards` in `js/app.js`), using supplied cutouts and flags in `images/`. These cards have no Save or Compare controls, and their titles, dates, materials, and prices are the Figma text, which differs from `js/catalog.js`; detail pages, filters, and sorting still use the catalog data. The cutouts' original sources and publication permissions are not yet verified. Titles and prices use the Cal Sans font under the SIL Open Font License, included in `css/fonts/`.
+
+Each coat needs a unique numeric `coatId`. Keep existing IDs unchanged because garment URLs and guide examples refer to them. Include a country code (`us`, `uk`, `ca`, `de`, `su`, `au`, `fr`, `it`, or `jp`), photo keys, sorting year, and `materialCategory` (`shell` or `liner`). Add images to `images/` and their paths and source credits to `photos` in `catalog.js`.
 
 Price ranges use an en dash, such as `65–150`. Use `null` when no reliable USD range is established; those entries show “Check listings” and are excluded from numeric budget limits. New entries have `sources` and `marketNote` fields. The selection is curated, not exhaustive; dealer attributions and era groupings do not establish combat use.
 
@@ -35,6 +37,7 @@ Country labels and introductions live in `countries`; visual guide comparisons l
 Hero photo credits appear in the footer. The About page uses supplied desktop and mobile hero artwork with outlined title text; its credit links to the supplied shipboard photograph. Notes on an earlier AI-generated hero and image rights are in `docs/about-hero-generation.md` and `docs/image-rights.csv`.
 
 The About page includes an interactive coat feature. Its heading uses the locally served Breakline Signature font in `css/fonts/`; the site owner confirmed a license for its use.
+The catalog shell uses shipboard, soldier, logo, and outlined title artwork supplied in the linked Figma Live Site Design. The original image rights and production permissions should be recorded before publication.
 The three configuration illustrations below it come from the supplied Figma design; the site owner confirmed permission to publish them, though their original sources are not recorded. Card headings use Konkhmer Sleokchher under the SIL Open Font License, included alongside the font.
 The British greatcoat section uses an image and outlined heading artwork supplied in a Figma design. It switches to the mobile layout at 1080px and below. Their original sources and publication permissions are not yet verified.
 The following M36 section uses user-supplied coat, soldier, and outlined title artwork; their original sources and publication permissions are not yet verified.
@@ -52,7 +55,7 @@ Browser storage is local to the origin. Switching from local files to a hosted s
 
 ## Sharing and validation
 
-Run `npm ci`, `npm run build`, and `npm test` (Node.js 22 or newer). Publish the contents of `dist/` as the site root. The build includes `index.html`, `Quartermaster.html`, `CNAME`, `pages/`, `css/`, `js/`, `images/`, `sitemap.xml`, `robots.txt`, and `.nojekyll`. Internal docs and build dependencies stay out of the deployment artifact.
+Run `npm ci`, `npm run build`, and `npm test` (Node.js 22 or newer). Publish the contents of `dist/` as the site root. The build includes `index.html`, `Militarywool.html`, `Quartermaster.html`, `CNAME`, `pages/`, `css/`, `js/`, `images/`, `sitemap.xml`, `robots.txt`, and `.nojekyll`. Internal docs and build dependencies stay out of the deployment artifact.
 
 GitHub Pages publishes the root of `main` using the existing branch publishing configuration. The workflow in `.github/workflows/pages.yml` validates builds, tests, and generated files on pushes and pull requests; it does not change Pages settings or create a second deployment. Generated `index.html`, `pages/`, `sitemap.xml`, and `robots.txt` are kept in the repository so the existing Pages deployment includes them. Regenerate and commit these files whenever content changes; edit `templates/index.html`, not the generated homepage.
 

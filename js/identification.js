@@ -14,7 +14,7 @@ function markingFigure(path, alt, caption, source, credit) {
 
 function markingsGuide() {
   return `<section class="markings-guide" aria-labelledby="markings-title">
-<div class="bar"><div><small>U.S. field notes / WWII</small><h2 id="markings-title">Inside the uniform</h2></div><button onclick="go(2)">Fit reference</button></div>
+<div class="bar"><div><small>U.S. field notes / WWII</small><h2 id="markings-title">Inside the uniform</h2></div></div>
 <p>Read the size, maker and date as separate clues. A stamp identifies a marking on one surviving garment; it does not prove who wore it, where it served, or how it fits today.</p>
 <div class="two">
 <div class="panel"><h3>Marine Corps · underarm stamps</h3>

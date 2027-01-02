@@ -24,7 +24,7 @@ export function render(path = '/', html = readFileSync('templates/index.html', '
 }
 export function publicPaths() {
   const { run } = render();
-  const sections = run('routes');
+  const sections = run('routes.filter(Boolean)');
   const paths = new Set(['/']);
   for (const country of run('Object.keys(countries)')) {
     for (const section of sections) paths.add(run(`pageHref(${JSON.stringify(country)}, ${JSON.stringify(section)})`));

@@ -21,31 +21,35 @@
 <body>
 <a class="skip-link" href="#main" onclick="main.focus();return false">Skip to content</a>
 <header>
-<button class="brand" onclick="go(0,true)">
-<img class="brand-logo" src="images/militarywool-logo.svg" alt="" width="48" height="48">Military Wool</button>
+<button class="brand" onclick="country='us';go(0,true)">
+<img class="brand-logo" src="images/militarywool-logo.svg" alt="" width="48" height="48"><span class="brand-name">Military Wool</span></button>
 
-<a aria-current="false" class="btn" href="pages/compare.html" onclick="go(4);return false" id="comp"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 4H3v16h6zM15 4h6v16h-6z" /></svg>Compare</a>
 </header>
-<nav id="section-nav" aria-label="Sections"><a href="/pages/jp-catalog.html" class="section-link" onclick="go(0);return false">Catalog</a><a href="/pages/jp-timeline.html" class="section-link" onclick="go(6);return false">Timeline</a><a href="/pages/jp-guide.html" class="section-link" onclick="go(1);return false">ID guide</a><a href="/pages/fit.html" class="section-link" onclick="go(2);return false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 15L15 2l7 7L9 22zM6 11l3 3m0-6 2 2m1-5 3 3" /></svg>Fit reference</a><a href="/pages/saved.html" class="section-link" onclick="go(3);return false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 3h14v18l-7-5-7 5z" /></svg>Saved (0)</a><a href="/pages/jp-sales.html" class="section-link active" aria-current="page" onclick="go(8);return false">Sales archive</a></nav>
+<nav id="section-nav" aria-label="Sections"><a href="/pages/jp-catalog.html" class="section-link" onclick="go(0);return false">Catalog</a><a href="/pages/us-guide.html" class="section-link" onclick="country='us';go(1);return false">ID guide</a><a href="/pages/fit.html" class="section-link" onclick="go(2);return false">Fit reference</a></nav>
 <div style="--hero-image:url(&quot;../images/hero-jp.jpg&quot;);--hero-position:70%" hidden class="hero international">
 <div class="inner">
 <div class="eyebrow">Japan / 1935–1980</div>
-<picture><source media="(max-width: 640px)" srcset="images/about-hero-title-mobile.svg"><img class="about-hero-title" src="images/about-hero-title.svg" alt="" aria-hidden="true" width="641" height="119"></picture>
+<div class="homepage-title-art" aria-hidden="true">
+<img class="homepage-title-history" src="images/homepage-design/title-history.svg" alt="" width="456" height="85">
+<img class="homepage-title-subtitle" src="images/homepage-design/title-subtitle.svg" alt="" width="682" height="33">
+<img class="homepage-title-uniform" src="images/homepage-design/title-uniform.svg" alt="" width="308" height="102">
+</div>
 <h1 id="collection-title">Japanese Wool Outerwear</h1>
 <p>Type 98 and late-war Type 3 marked army coats. Compare the issue stamps, cloth and fastenings on each surviving example.</p>
 </div>
+<div class="homepage-soldier" aria-hidden="true">
+<img src="images/homepage-design/winter-soldier.png" alt="" width="1086" height="1448">
 </div>
-<div class="country-bar"><nav id="country-nav" aria-label="Country collections"><a href="/pages/all-sales.html" onclick="setCountry('all');return false">All countries<span>50</span></a><a href="/pages/us-sales.html" onclick="setCountry('us');return false">United States<span>25</span></a><a href="/pages/uk-sales.html" onclick="setCountry('uk');return false">United Kingdom<span>4</span></a><a href="/pages/ca-sales.html" onclick="setCountry('ca');return false">Canada<span>3</span></a><a href="/pages/de-sales.html" onclick="setCountry('de');return false">Germany<span>5</span></a><a href="/pages/su-sales.html" onclick="setCountry('su');return false">Soviet Union<span>2</span></a><a href="/pages/au-sales.html" onclick="setCountry('au');return false">Australia<span>4</span></a><a href="/pages/fr-sales.html" onclick="setCountry('fr');return false">France<span>3</span></a><a href="/pages/it-sales.html" onclick="setCountry('it');return false">Italy<span>2</span></a><a href="/pages/jp-sales.html" aria-current="page" class="active" onclick="setCountry('jp');return false">Japan<span>2</span></a></nav></div>
-<noscript><p class="storage-status">Browse the links below. Enable JavaScript for filters, saved coats, comparisons, and interactive tools.</p></noscript>
+</div>
+<div class="country-bar"><nav id="country-nav" aria-label="Country collections"><a href="/pages/all-sales.html" onclick="setCountry('all',true);return false">All countries<span>40</span></a><a href="/pages/us-sales.html" onclick="setCountry('us',true);return false">United States<span>15</span></a><a href="/pages/uk-sales.html" onclick="setCountry('uk',true);return false">United Kingdom<span>4</span></a><a href="/pages/ca-sales.html" onclick="setCountry('ca',true);return false">Canada<span>3</span></a><a href="/pages/de-sales.html" onclick="setCountry('de',true);return false">Germany<span>5</span></a><a href="/pages/su-sales.html" onclick="setCountry('su',true);return false">Soviet Union<span>2</span></a><a href="/pages/au-sales.html" onclick="setCountry('au',true);return false">Australia<span>4</span></a><a href="/pages/fr-sales.html" onclick="setCountry('fr',true);return false">France<span>3</span></a><a href="/pages/it-sales.html" onclick="setCountry('it',true);return false">Italy<span>2</span></a><a href="/pages/jp-sales.html" aria-current="page" class="active" onclick="setCountry('jp',true);return false">Japan<span>2</span></a></nav></div>
+<noscript><p class="storage-status">Browse the links below. Enable JavaScript for filters and interactive tools.</p></noscript>
 <main id="main" tabindex="-1"><h2>Japan · sales archive</h2><div class="panel"><p>Completed sales with an explicit realized price are recorded here. Exact pattern matches and related examples are kept separate; asking prices, undisclosed offers, and listings without a confirmed sale price are excluded.</p><p>Illustrative images are placeholders, not photographs of the sold items. Auction listing photos are not copied here without permission; use each source link to view the original listing.</p><p><b>0 verified sales</b> · 0 exact patterns · 0 related examples.</p></div><div class="empty"><h3>No verified sales in this collection yet</h3><p>Choose All countries to see every archived record.</p><button onclick="setCountry('all')">Browse all countries</button></div></main>
 <p id="storage-status" class="storage-status" role="status" hidden>
 </p>
 <footer>Military Wool &#160; / &#160; International collection &#160; &#160; <a href="pages/all-sales.html" onclick="go(8);return false">Sales archive</a> &#160; · &#160; <a aria-current="false" id="footer-about" href="/pages/about.html" onclick="go(7);return false">About</a>
-<p class="credit" hidden>Hero photo: <a aria-label="Photo credit: Japanese troops at Guadalcanal · photographer unknown. Japanese troops of the Aoba Regiment landing at Guadalcanal in September 1942." class="credit-source" href="https://commons.wikimedia.org/wiki/File:GuadAoba.jpg" target="_blank" rel="noreferrer">Japanese troops at Guadalcanal · photographer unknown</a> <span class="credit-divider" aria-hidden="true">·</span> <span class="credit-license">Public domain</span><span class="credit-changes" hidden> · Recompressed</span></p>
 <p>Field guide edition · December 2026. Photographs belong to their respective owners.</p>
 <p>Bookmarks, comparison choices, entered measurements, and seller-message drafts are stored in this browser. They are not synced between devices. No account is required.</p>
 </footer>
-<div class="tray row" hidden><button onclick="go(4)">0 of 2 selected</button><button class="primary" onclick="go(0)">Pick another</button><button aria-label="Clear selection" onclick="clearPair()">✕</button></div>
 <dialog aria-labelledby="coat-title">
 <button class="close" aria-label="Close" onclick="dlg.close()">✕</button>
 <div id="inside">
