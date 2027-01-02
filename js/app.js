@@ -2,8 +2,10 @@
 const siteBase = new URL('../', document.currentScript.src);
 document.querySelector('base').href = siteBase.href;
 const pageHref = (code, section) => new URL('pages/' +
-  (['fit', 'saved', 'compare', 'about'].includes(section) ? section : code + '-' + section) + '.html', siteBase).pathname;
+  (['fit', 'about'].includes(section) ? section : code + '-' + section) + '.html', siteBase).pathname;
 const garmentHref = id => new URL('pages/garment-' + id + '.html', siteBase).pathname;
+const catalogCoatHref = id => location.protocol === 'file:' ?
+  'pages/garment-' + id + '.html' : garmentHref(id);
 function setPageMetadata(path, title, description) {
   document.title = title;
   document.querySelector('link[rel="canonical"]').href = 'https://militarywool.com' + path;
@@ -16,13 +18,9 @@ function setPageMetadata(path, title, description) {
 const $ = s => document.querySelector(s),
   main = $('main'),
   dlg = $('dialog'),
-  names = ['Catalog', 'ID guide', 'Fit reference', 'Saved', 'Compare', 'Sources & price notes', 'Timeline', 'About', 'Sales archive']
+  names = ['Catalog', 'ID guide', 'Fit reference', null, null, 'Sources & price notes', 'Timeline', 'About', 'Sales archive']
 const icons = {
-  book: 'M5 3h14v18l-7-5-7 5z',
-  compare: 'M9 4H3v16h6zM15 4h6v16h-6z',
-  search: 'M17 10a7 7 0 1 0-14 0 7 7 0 1 0 14 0M15 15l6 6',
-  check: 'M3 12l6 6L21 5',
-  fit: 'M2 15L15 2l7 7L9 22zM6 11l3 3m0-6 2 2m1-5 3 3'
+  search: 'M17 10a7 7 0 1 0-14 0 7 7 0 1 0 14 0M15 15l6 6'
 }
 const ico = n => '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="' + icons[n] + '"/></svg>',
   link = (url, label) => '<a target="_blank" rel="noreferrer" href="' + url.replaceAll('"', '%22') +
@@ -48,7 +46,7 @@ const ico = n => '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="' + icons
     }
   }
 
-// Country is a catalog scope. Favorites, measurements and the comparison pair are global.
+// Country is a catalog scope. Measurements are global.
 const countries = {
   all: {
     name: 'All countries',
@@ -187,7 +185,6 @@ const countryName = c => countries[c.country].name;
 const priceText = c => c.p ? '$' + c.p : 'Check listings';
 const serviceText = c => c.service || c.b;
 const scopedCoats = () => Object.values(coats).filter(c => country === 'all' || c.country === country);
-const catalogPool = () => page === 3 ? Object.values(coats).filter(c => saved.includes(c.i)) : scopedCoats();
 
 
 // Catalog IDs never change. New coats must receive a new, unused coatId.
@@ -202,7 +199,7 @@ const coats = Object.fromEntries(records.map(c => [c.coatId, {
   d: c.dates,
   t: c.title,
   r: c.role,
-  m: c.material,
+  m: c.material.replace(/ · verify\b.*$/i, ''),
   p: c.price,
   s: c.style,
   id: c.identification,
@@ -214,11 +211,18 @@ const coats = Object.fromEntries(records.map(c => [c.coatId, {
   searchText: (countries[c.country].name + ' ' + Object.values(c).join(' ')).toLowerCase()
 }]));
 
-function readCoatIds(key, limit = Infinity) {
-  const value = read(key, []);
-  return Array.isArray(value) ? [...new Set(value.filter(id => Number.isInteger(id) && Object
-    .hasOwn(coats, id)))].slice(0, limit) : [];
-}
+// Preserve individual garment IDs for variant detail pages and existing references.
+const coatGroups = [
+  { title: 'Army greatcoat', ids: [0, 4, 13] },
+  { title: 'Eight-button peacoat', ids: [8, 11, 12] },
+  { title: 'Mackinaw jeep coat', ids: [20, 21, 22] },
+  { title: 'Overcoat/trench', ids: [23, 24] }
+];
+const groupByCoat = new Map(coatGroups.flatMap(group => group.ids.map(id => [id, group])));
+const hiddenCatalogCoats = new Set([10, 15]);
+const isCatalogCoat = c => !hiddenCatalogCoats.has(c.i) &&
+  (!groupByCoat.has(c.i) || groupByCoat.get(c.i).ids[0] === c.i);
+const catalogCoats = () => scopedCoats().filter(isCatalogCoat);
 
 function readMeasurements() {
   const value = read('fit', []);
@@ -227,9 +231,7 @@ function readMeasurements() {
     }, (_, i) => Array.isArray(value) && Number.isFinite(value[i]) && value[i] > 0 ? value[i] :
     null);
 }
-let saved = readCoatIds('saved'),
-  pair = readCoatIds('pair', 2),
-  page = 0,
+let page = 0,
   F = {},
   measurements = readMeasurements(),
   unit = read('unit', 'in') === 'cm' ? 'cm' : 'in',
@@ -238,70 +240,13 @@ let sellerNote = read('sellerNote', null);
 if (typeof sellerNote !== 'string') sellerNote = null;
 
 const listing = (c, sold = false) => link('https://www.ebay.com/sch/i.html?_nkw=' +
-  encodeURIComponent(c.q) + (sold ? '&LH_Sold=1&LH_Complete=1' : ''), sold ? 'Sold listings' :
-  'Search eBay').replace('<a ', '<a class="btn" ')
-
-function bookmark(i) {
-  return '<button title="' + (saved.includes(i) ? 'Remove from saved' : 'Save coat') +
-    '" aria-label="Save ' + coats[i].t + '" aria-pressed="' + saved.includes(i) +
-    '" class="bookmark ' + (saved.includes(i) ? 'saved' : '') + '" onclick="toggle(' + i + ')">' +
-    ico('book') + '</button>'
-}
-
-function toggle(i) {
-  saved = saved.includes(i) ? saved.filter(n => n !== i) : saved.concat(i);
-  save('saved', saved);
-  sync()
-}
-
-function choose(i) {
-  if (pair.includes(i)) pair = pair.filter(n => n !== i);
-  else if (pair.length < 2) pair.push(i);
-  else {
-    dlg.close();
-    go(4);
-    $('#replace').innerHTML = '<div class="panel">Choose a coat to replace with <b>' + coats[i].t +
-      '</b><div class="actions section">' + pair.map((j, k) => '<button onclick="pair[' + k + ']=' +
-        i + ';sync()">' + coats[j].t + '</button>').join('') +
-      '<button onclick="compare()">Cancel</button></div></div>';
-    return
-  }
-  sync()
-}
-
-function clearPair() {
-  pair = [];
-  sync()
-}
-
-function sync() {
-  save('pair', pair);
-  head();
-  if ((page === 0 || page === 3) && !main.dataset.garmentId) results();
-  if (main.dataset.garmentId) {
-    $('.hero').hidden = true;
-    main.querySelector('#tools').innerHTML = actions(coats[main.dataset.garmentId]);
-  }
-  if (page === 4) compare();
-  if (dlg.open) dlg.querySelector('#tools').innerHTML = actions(coats[current])
-}
-
-function check(i) {
-  return '<button class="bare ' + (pair.includes(i) ? 'checked' : '') + '" aria-pressed="' + pair
-    .includes(i) + '" onclick="choose(' + i + ')">' + (pair.includes(i) ? ico('check') +
-      'Selected' : ico('compare') + 'Compare') + '</button>'
-}
+  encodeURIComponent(c.q) + (sold ? '&LH_Sold=1&LH_Complete=1' : ''), sold ? 'Recently sold on eBay' :
+  'Current eBay listings').replace('<a ', '<a class="btn" ')
 
 function select(key, label, values) {
   return '<select aria-label="' + label + '" onchange="F.' + key +
     '=this.value;results()"><option value="">' + label + '</option>' + values.map(x => '<option ' +
       (F[key] === x ? 'selected' : '') + '>' + x + '</option>').join('') + '</select>'
-}
-
-function actions(c) {
-  return '<button onclick="toggle(' + c.i + ')">' + ico('book') + (saved.includes(c.i) ? 'Saved' :
-    'Save') + '</button>' + check(c.i) + '<button onclick="go(2)">Check fit</button>' + (pair
-    .length === 2 ? '<button class="primary" onclick="go(4)">Compare pair</button>' : '')
 }
 
 dlg.onclick = e => {
@@ -326,7 +271,7 @@ function usGuide() {
       ['Trace the collar', 20, 21, 'Exposed wool', 'Cloth facing',
         'Both short coats have shawl collars. The later covered style loses the contrasting wool face. The late beltless version has a notch.'
       ],
-      ['Follow the service', 13, 3, 'Army Air Forces', 'U.S. Air Force',
+      ['Follow the service', 13, 3, 'Army greatcoat with air forces patch', 'U.S. Air Force',
         'An air patch on wartime olive drab is consistent with Army service. Compare the blue postwar uniform and its insignia.'
       ],
       ['Read the Army tag', 0, 0, 'PQD 164 label', 'Collar closed',
@@ -343,9 +288,8 @@ function usGuide() {
         [b, y, k]
       ].map(([i, l, n]) => '<div><button class="pic" onclick="openCoat(' + i + ');photo(' + n +
         ')">' + img(coats[i].pics[n], l) + '</button><small>' + l + '</small></div>').join('') +
-      '</div><p>' + p + '</p><button class="bare" onclick="' + (a === b ? 'openCoat(0);return;' :
-        '') + 'pair=[' + a + ',' + b + '];save(\'pair\',pair);go(4)">' + (a === b ?
-        'View label and collar' : 'Compare these coats') + '</button></div>').join('') + '</div>'
+      '</div><p>' + p + '</p>' + (a === b ? '<button class="bare" onclick="openCoat(' + a +
+        ')">View label and collar</button>' : '') + '</div>').join('') + '</div>'
 }
 
 function fit() {
@@ -445,7 +389,7 @@ function usSources() {
     [11, 0, '1950 cotton trench · $69.99 displayed']
   ]
   main.innerHTML =
-    '<h2>Sources & price notes</h2><div class="two"><div class="panel"><h3>How to use the prices</h3><p>These are broad buying estimates for wearable examples in US dollars before shipping. They combine listing observations with judgment about related styles. They are not calculated sale averages. When an offer is hidden, the displayed amount is only a reference.</p><p>Use Sold listings on each coat to check recent results. Compare the same size, condition and hardware. A missing belt, damaged lining, moth tracks under the collar or short altered cuffs can erase a bargain.</p><p>Evidence is thinner for Coast Guard attribution, private officer purchases and later jeep coats. Avoid paying a rarity premium without documentation. Budget filters use the bottom of each range.</p><h3 class="section">Scope & evidence</h3><p>This is a visual selection of 20 wool coat entries and five wool-lined comparisons. Entries include changes in hardware and service use. Dates describe the examples or general period, not exact adoption or retirement dates. An era filter groups designs and examples, without implying combat use.</p><p>Each gallery credits the specific image source. Commercial titles are leads. Look for the actual specification, maker, shell percentage and contract on the coat you are buying. A weave name alone cannot establish pure wool.</p><h3 class="section">Further reading</h3>' + [
+    '<h2>Sources & price notes</h2><div class="two"><div class="panel"><h3>How to use the prices</h3><p>These are broad buying estimates for wearable examples in US dollars before shipping. They combine listing observations with judgment about related styles. They are not calculated sale averages. When an offer is hidden, the displayed amount is only a reference.</p><p>Use Recently sold on eBay on each coat to check recent results. Compare the same size, condition and hardware. A missing belt, damaged lining, moth tracks under the collar or short altered cuffs can erase a bargain.</p><p>Evidence is thinner for Coast Guard attribution, private officer purchases and later jeep coats. Avoid paying a rarity premium without documentation. Budget filters use the bottom of each range.</p><h3 class="section">Scope & evidence</h3><p>The U.S. catalog covers wool coats and wool-lined examples, with related variants grouped together. Entries include changes in hardware and service use. Dates describe the examples or general period, not exact adoption or retirement dates. An era filter groups designs and examples, without implying combat use.</p><p>Each gallery credits the specific image source. Commercial titles are leads. Look for the actual specification, maker, shell percentage and contract on the coat you are buying. A weave name alone cannot establish pure wool.</p><h3 class="section">Further reading</h3>' + [
       ['https://usww2uniforms.com/164.html', 'Army PQD 164 specification and views'],
       ['https://www.raregearusa.com/ja/blogs/military-guides/us-navy-peacoat-label-history-from-ww2-until-now-rare-gear-usa',
         'Rare Gear USA · dated Navy labels'
@@ -480,32 +424,6 @@ function salePrice(s) {
   }).format(s.amount);
 }
 
-function saleSummary(records) {
-  const exact = records.filter(s => s.status === 'confirmed' && s.match === 'exact');
-  const currencies = [...new Set(exact.map(s => s.currency))];
-  if (exact.length < 3 || currencies.length !== 1) {
-    return '<p class="sale-summary sub">' +
-      (exact.length ?
-        exact.length + ' verified exact-pattern sale' + (exact.length === 1 ? '' : 's') +
-          ' in the archive; this sample is too small to establish a price range.' :
-        'No verified exact-pattern sales are in the archive yet. Related examples are not used to estimate a range.') +
-      '</p>';
-  }
-  const amounts = exact.map(s => s.amount).sort((a, b) => a - b);
-  const middle = Math.floor(amounts.length / 2);
-  const median = amounts.length % 2 ? amounts[middle] : (amounts[middle - 1] + amounts[middle]) / 2;
-  const byDate = [...exact].sort((a, b) => a.date.localeCompare(b.date));
-  const currency = currencies[0];
-  const format = value => new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency,
-    maximumFractionDigits: 2
-  }).format(value);
-  return '<p class="sale-summary sub">Median realized price ' + format(median) + ' · range ' +
-    format(amounts[0]) + '–' + format(amounts[amounts.length - 1]) + ' across ' + exact.length +
-    ' exact-pattern sales, ' + saleDate(byDate[0]) + '–' + saleDate(byDate[byDate.length - 1]) + '.</p>';
-}
-
 function saleCard(s, includeCoat = false) {
   const c = coats[s.coatId];
   const visual = s.image ?
@@ -527,14 +445,6 @@ function saleCard(s, includeCoat = false) {
     '<p>' + link(s.url, 'View original sold listing') + '</p></div></article>';
 }
 
-function coatSales(c) {
-  const records = sales.filter(s => s.status === 'confirmed' && s.coatId === c.i)
-    .sort((a, b) => b.date.localeCompare(a.date));
-  if (!records.length) return '';
-  return '<section class="coat-sales section" aria-labelledby="coat-sales-title"><h3 id="coat-sales-title">Recent sold examples</h3>' +
-    saleSummary(records) + '<div class="sale-list">' + records.map(s => saleCard(s)).join('') + '</div></section>';
-}
-
 function salesArchive() {
   const records = sales.filter(s => s.status === 'confirmed' &&
     Object.hasOwn(coats, s.coatId) &&
@@ -552,27 +462,67 @@ function salesArchive() {
       '<button onclick="setCountry(\'all\')">Browse all countries</button></div>');
 }
 
-function setCountry(code) {
+function setCountry(code, preservePosition = false) {
   if (!Object.hasOwn(countries, code)) return;
+  const nav = $('#country-nav');
+  const scrollLeft = nav.scrollLeft;
+  const hadFocus = nav.contains(document.activeElement);
   country = code;
   F = {};
-  go([0, 1, 5, 6, 8].includes(page) ? page : 0);
+  go([0, 1, 5, 6, 8].includes(page) ? page : 0, false, true, !preservePosition);
+  if (preservePosition) {
+    if (hadFocus) nav.querySelector('[aria-current="page"]').focus({ preventScroll: true });
+    nav.scrollLeft = scrollLeft;
+  }
+}
+
+const heroNavigationType = typeof performance === 'undefined' ? undefined :
+  performance.getEntriesByType('navigation')[0]?.type;
+let homepageHeroPlayed = heroNavigationType === 'back_forward';
+
+function playHomepageHeroOnce() {
+  const figure = $('.homepage-soldier');
+  if (page !== 0) {
+    homepageHeroPlayed = true;
+    figure.classList.remove('motion-ready');
+    return;
+  }
+  const image = figure.querySelector('img');
+  if (homepageHeroPlayed || !image.complete || !image.naturalWidth) return;
+  homepageHeroPlayed = true;
+  if (heroNavigationType !== 'reload' && document.referrer &&
+      new URL(document.referrer).origin === siteBase.origin) return;
+  try {
+    const played = sessionStorage.getItem('militarywool.heroPlayed');
+    sessionStorage.setItem('militarywool.heroPlayed', 'true');
+    if (played && heroNavigationType !== 'reload') return;
+  } catch {
+    // The current document and referrer still guard against navigation replays.
+  }
+  figure.classList.add('motion-ready');
 }
 
 function head() {
   $('#country-nav').innerHTML = Object.entries(countries).map(([code, c]) => {
-    const count = Object.values(coats).filter(x => code === 'all' || x.country === code).length;
+    const count = Object.values(coats).filter(x => isCatalogCoat(x) && (code === 'all' || x.country === code)).length;
     return '<a href="' + pageHref(code, [0, 1, 5, 6, 8].includes(page) ? routes[page] : 'catalog') + '" ' + (country === code ? 'aria-current="page" class="active"' : '') +
-      ' onclick="setCountry(\'' + code + '\');return false">' + c.name + '<span>' + count + '</span></a>';
+      ' onclick="setCountry(\'' + code + '\',true);return false">' + c.name + '<span>' + count + '</span></a>';
   }).join('');
-  $('#section-nav').innerHTML = [0, 6, 1, 2, 3, 8].map(i =>
-    '<a href="' + pageHref(i === 8 && page !== 8 ? 'all' : country, routes[i]) + '" class="section-link ' + (page === i ? 'active' : '') + '" ' + (page === i ? 'aria-current="page"' : '') + ' onclick="go(' + i + ');return false">' +
-    (i === 3 ? ico('book') : i === 2 ? ico('fit') : '') + names[i] + (i === 3 ? ' (' + saved.length + ')' : '') + '</a>').join('');
-  $('#comp').setAttribute('aria-current', page === 4 ? 'page' : 'false');
-  $('#comp').innerHTML = ico('compare') + 'Compare' + (pair.length ? ' (' + pair.length + ')' : '');
+  $('#section-nav').innerHTML = [0, 1, 2].map(i => {
+    const targetCountry = i === 1 ? 'us' : country;
+    const action = i === 1 ? "country='us';go(1)" : 'go(' + i + ')';
+    return '<a href="' + pageHref(targetCountry, routes[i]) + '" class="section-link ' + (page === i ? 'active' : '') + '" ' + (page === i ? 'aria-current="page"' : '') + ' onclick="' + action + ';return false">' +
+      names[i] + '</a>';
+  }).join('');
   const hero = $('.hero'),
-    isAbout = page === 7;
-  hero.hidden = page !== 0 && !isAbout;
+    isAbout = page === 7,
+    isCatalog = page === 0,
+    isReference = page === 1 || page === 2,
+    usesHomepageHero = isCatalog || isReference;
+  document.body.classList.toggle('homepage-mode', isCatalog);
+  playHomepageHeroOnce();
+  document.body.classList.toggle('reference-hero-mode', isReference);
+  hero.hidden = !usesHomepageHero && !isAbout;
   hero.classList.toggle('about-hero', isAbout);
   $('.country-bar').hidden = isAbout;
   hero.classList.toggle('international', !isAbout && country !== 'us');
@@ -580,33 +530,13 @@ function head() {
   $('.hero h1').id = isAbout ? 'about-title' : 'collection-title';
   $('.hero .eyebrow').textContent = isAbout ? '' : (country === 'all' ? 'Nine countries' : countries[country].name) + ' / 1935–1980';
   $('.hero .inner p').textContent = isAbout ? 'Preserving the story of military wool clothing' : countries[country].note;
-  const photo = isAbout ? {image: '../images/about-hero-banner.png?v=2', position: 'center', source: 'images/about-hero.jpg', credit: 'AI-extended hero', description: 'A decorative AI extension of the supplied shipboard photograph; not an unaltered historical image.', license: ''} : (heroPhotos[country] || heroPhotos.us);
+  const photo = isAbout ? {image: '../images/about-hero-banner.png?v=2', position: 'center', source: 'images/about-hero.jpg', credit: 'AI-extended hero', description: 'A decorative AI extension of the supplied shipboard photograph; not an unaltered historical image.', license: ''} :
+    usesHomepageHero ? {image: '../images/homepage-design/ship-deck.png', position: 'center', source: 'images/homepage-design/ship-deck.png', credit: 'Figma homepage design', description: 'Shipboard photograph supplied with the homepage design.', license: ''} :
+    (heroPhotos[country] || heroPhotos.us);
   hero.style.setProperty('--hero-image', 'url("' + photo.image + '")');
   hero.style.setProperty('--hero-position', photo.position || '16%');
-  $('.brand-logo').src = isAbout ? 'images/militarywool-logo-white.svg' : 'images/militarywool-logo.svg';
-  const creditSource = $('.credit-source');
-  creditSource.href = photo.source;
-  creditSource.textContent = photo.credit;
-  creditSource.setAttribute('aria-label', 'Photo credit: ' + photo.credit + '. ' + photo.description);
-  const creditLicense = $('.credit-license');
-  creditLicense.replaceChildren();
-  if (photo.licenseUrl) {
-    const licenseLink = document.createElement('a');
-    licenseLink.href = photo.licenseUrl;
-    licenseLink.target = '_blank';
-    licenseLink.rel = 'noreferrer';
-    licenseLink.textContent = photo.license;
-    creditLicense.append(licenseLink);
-  } else {
-    creditLicense.textContent = photo.license || '';
-  }
-  creditLicense.hidden = !photo.license;
-  $('.credit-divider').hidden = !photo.license;
-  $('.credit-changes').hidden = !photo.recompressed;
-  $('.credit').hidden = hero.hidden || !photo.source;
-  $('.tray').hidden = !pair.length || page === 4;
-  $('.tray').innerHTML = '<button onclick="go(4)">' + pair.length + ' of 2 selected</button><button class="primary" onclick="go(' +
-    (pair.length === 2 ? 4 : 0) + ')">' + (pair.length === 2 ? 'Compare' : 'Pick another') + '</button><button aria-label="Clear selection" onclick="clearPair()">✕</button>';
+  $('.brand-logo').src = isAbout || usesHomepageHero ? 'images/homepage-design/brand-mark.svg' :
+    'images/militarywool-logo.svg';
   $('#footer-about').href = pageHref(country, 'about');
   $('#footer-about').setAttribute('aria-current', page === 7 ? 'page' : 'false');
 }
@@ -684,7 +614,7 @@ function timelineFlagLabel(c) {
 }
 
 function renderTimeline() {
-  const pool = scopedCoats().slice().sort((a, b) => a.sortYear - b.sortYear || a.i - b.i);
+  const pool = catalogCoats().sort((a, b) => a.sortYear - b.sortYear || a.i - b.i);
   const decades = [...new Set(pool.map(c => Math.floor(c.sortYear / 10) * 10))].sort((a, b) => a - b);
   const selectedDecade = decades.includes(Number(F.timelineDecade)) ? Number(F.timelineDecade) : '';
   const visible = selectedDecade ? pool.filter(c => Math.floor(c.sortYear / 10) * 10 === selectedDecade) : pool;
@@ -717,44 +647,107 @@ function renderTimeline() {
   });
 }
 
+// Catalog-only design preview. Text and coat placement (in 327px-wide design units) come from Figma.
+const usCardImages = {
+  0: 'roll-collar',
+  1: 'navy-ten-button',
+  2: 'marine-forest-green',
+  3: 'air-force-blue-greatcoat',
+  5: 'navy-officers-reefer',
+  6: 'army-ag44',
+  7: 'army-short-doeskin',
+  8: 'navy-eight-button',
+  9: 'navy-bridge-coat',
+  16: 'marine-officers-overcoat',
+  17: 'army-officers-greatcoat',
+  18: 'army-waac-wac',
+  19: 'navy-waves-overcoat',
+  20: 'army-mackinaw',
+  23: 'army-field-overcoat'
+};
+// Wide enough for the AG-44, with a shared height and hem position.
+const usCardBox = [9, 46, 309, 368];
+const designCards = {
+  ...Object.fromEntries(Object.entries(usCardImages).map(([id, image]) => {
+    const c = coats[id];
+    return [id, {
+      image, flag: 'us', box: usCardBox,
+      title: groupByCoat.get(c.i)?.title || c.t,
+      material: c.m, dates: c.d
+    }];
+  })),
+  0: { image: usCardImages[0], flag: 'us', box: usCardBox, title: 'Army greatcoat',
+    material: 'Wool Melton', dates: 'Late 1940s–50s' },
+  102: { image: 'raf', flag: 'uk', box: [35, 0, 258, 410], title: 'RAF blue greatcoat',
+    material: 'Blue Grey Wool', dates: '1951 Example' },
+  120: { image: 'heer-m36', flag: 'de', box: [60, 2, 207, 414], title: 'Heer M36 greatcoat',
+    material: 'Field Grey Wool', dates: 'Late 1930s–40s' }
+};
+
+function designCard(c, d) {
+  const [x, y, w, h] = d.box;
+  const usLayout = c.b === 'Army' ? ' design-card-army' : ' design-card-us';
+  const cardClass = 'design-card' + (d.flag === 'us' ? usLayout : '') +
+    (c.i === 16 ? ' design-card-marine-officer' : '') +
+    (c.i === 17 ? ' design-card-officers-greatcoat' : '');
+  return '<div class="' + cardClass + '"><a class="design-card-link" href="' + catalogCoatHref(c.i) +
+    '"><div class="design-card-art"><img src="images/catalog-design-' +
+    d.image + '.png" alt="" loading="lazy" style="--x:' + x + ';--y:' + y + ';--w:' + w + ';--h:' + h + '"></div>' +
+    '<div class="design-card-copy"><h3>' + d.title + '</h3><div class="design-card-meta"><span>' + d.material +
+    '</span><span>' + d.dates + '</span></div></div><div class="design-card-footer"><img src="images/catalog-design-flag-' + d.flag +
+    '.svg" alt="' + countryName(c) + '" width="37" height="19"><span>' + c.b +
+    '</span><span class="card-explore">Explore <span aria-hidden="true">→</span></span></div></a></div>';
+}
+
 function card(c) {
-  return '<div class="card"><a class="pic" href="' + garmentHref(c.i) + '" onclick="openCoat(' + c.i + ');return false">' + img(c.pics[0], c.t) +
-    '</a>' + bookmark(c.i) + '<div class="cardbody"><div class="country-label">' + countryName(c) +
-    '</div><div class="row"><small>' + c.b + '</small><span class="meta">' + c.d + '</span></div><h3><a class="bare" href="' + garmentHref(c.i) + '" onclick="openCoat(' + c.i + ');return false">' +
-    c.t + '</a></h3><div class="sub">' + c.m + '</div>' + (c.service ? '<div class="service-label">' + c.service + '</div>' : '') +
-    '</div><div class="row cardfoot"><b>' + priceText(c) + '</b>' + check(c.i) + '</div></div>';
+  if (page === 0 && designCards[c.i]) return designCard(c, designCards[c.i]);
+  const title = groupByCoat.get(c.i)?.title || c.t;
+  const href = catalogCoatHref(c.i);
+  return '<div class="card"><a class="pic" href="' + href + '">' + img(c.pics[0], c.t) +
+    '</a><div class="cardbody"><div class="country-label">' + countryName(c) +
+    '</div><div class="row"><small>' + c.b + '</small><span class="meta">' + c.d + '</span></div><h3><a class="bare" href="' + href + '">' +
+    title + '</a></h3><div class="sub">' + c.m + '</div>' + (c.service ? '<div class="service-label">' + c.service + '</div>' : '') +
+    '</div><div class="row cardfoot"><a class="card-explore" href="' + href +
+    '" aria-label="Explore ' + escapeHTML(title) + '">Explore →</a></div></div>';
 }
 
 function catalog() {
-  const pool = catalogPool(),
+  const pool = catalogCoats(),
     opts = k => [...new Set(pool.map(c => c[k]).filter(Boolean))].sort();
-  const hasLiners = pool.some(c => c.materialCategory === 'liner');
-  const materials = ['Wool shells', ...(hasLiners ? ['Wool liners'] : []), ...['Kersey', 'Gabardine', 'Serge', 'Melton'].filter(m => pool.some(c => c.m.toLowerCase().includes(m.toLowerCase())))];
-  main.innerHTML = '<div class="bar"><div class="row"><h2>' + (page === 3 ? 'Saved coats' : country === 'all' ? 'All countries' : countries[country].name + ' catalog') +
-    '</h2><span id="count" class="sub" aria-live="polite"></span></div><div class="actions">' +
-    select('order', 'Featured', ['Oldest first', 'Lowest price', 'Highest price', 'Branch A–Z', 'Country A–Z']) +
-    '<button id="more" aria-expanded="' + !!F.more + '" onclick="F.more=!F.more;catalog()">More filters ' + (F.more ? '−' : '+') + '</button></div></div>' +
-    '<p class="scope-note">' + (page === 3 ? 'Your bookmarks from every country.' : country === 'all' ? 'Browse the whole collection, or choose a country above.' : 'Search and filters apply to ' + countries[country].name + '.') +
-    ' Select any two coats to compare across countries.</p><div class="filters"><div class="search">' + ico('search') +
-    '<input aria-label="Search coats" type="search" placeholder="Search coats, countries, fabric, labels…" oninput="F.q=this.value;results()"></div>' +
-    ((country === 'all' || page === 3) ? select('countryName', 'All countries', opts('countryName')) : '') +
+  if (!Object.hasOwn(F, 'countryName')) F.countryName = country === 'all' ? '' : countries[country].name;
+  main.innerHTML = '<div class="catalog-intro"><h2>' + countries[country].heading + '</h2>' +
+    '<p>An illustrated field guide to historic military coats, featuring garment identification, production variations, historical context, and practical sizing guidance for collectors and enthusiasts.</p>' +
+    '<span id="count" class="visually-hidden" aria-live="polite"></span></div><div class="filters">' +
+    select('countryName', 'All countries', opts('countryName')) +
     select('b', 'All branches', opts('b')) + select('e', 'All eras', ['WWII', 'Korea', 'Vietnam'].filter(e => pool.some(c => c.e.includes(e)))) +
-    select('s', 'All styles', opts('s')) + select('fabric', 'All materials', materials) +
-    (F.more ? select('r', 'All roles', opts('r')) + select('price', 'Any budget', ['Up to $50', 'Up to $100', 'Up to $150', 'Up to $200', 'No USD estimate']) +
-      (opts('service').length ? select('service', 'All services', opts('service')) : '') : '') +
-    '<button class="bare" onclick="F={};catalog()">Reset</button></div><div id="results"></div>' +
-    '<p class="sub section">Era filters describe the garment period, not proof of combat use. USD ranges are estimates before shipping; “Check listings” means no range is established. Budget limits exclude entries without a USD estimate. ' +
-    '<a href="#' + country + '/sources" onclick="go(5);return false">Sources & price notes</a></p>';
-  $('.search input').value = F.q || '';
+    select('s', 'All styles', opts('s')) +
+    '<button class="bare" onclick="F={};catalog()">Reset</button></div><div id="results"></div>';
   results();
 }
 
+function adjustCatalogHeadingSpacing(grid) {
+  // Line wrapping depends on the available width and the loaded font.
+  const range = document.createRange();
+  for (const heading of grid.querySelectorAll('.design-card h3')) {
+    range.selectNodeContents(heading);
+    heading.classList.toggle('wraps', range.getClientRects().length > 1);
+  }
+}
+
+const catalogHeadingObserver = typeof ResizeObserver === 'undefined' ? null :
+  new ResizeObserver(([entry]) => adjustCatalogHeadingSpacing(entry.target));
+
 function results() {
-  let list = catalogPool().filter(c => ['b', 's', 'r', 'service', 'countryName'].every(k => !F[k] || F[k] === c[k]) &&
+  let list = catalogCoats().filter(c => ['b', 's', 'r', 'service', 'countryName'].every(k => !F[k] || F[k] === c[k]) &&
     c.e.includes(F.e || '') && (!F.price || (F.price === 'No USD estimate' ? c.low === null : c.low !== null && c.low <= Number(F.price.split('$')[1]))) &&
     (!F.fabric || (F.fabric === 'Wool shells' ? c.materialCategory === 'shell' : F.fabric === 'Wool liners' ? c.materialCategory === 'liner' : c.m.toLowerCase().includes(F.fabric.toLowerCase()))) &&
-    (F.q || '').toLowerCase().trim().split(/\s+/).every(w => c.searchText.includes(w)));
-  if (F.order) list.sort((a, b) => {
+    (F.q || '').toLowerCase().trim().split(/\s+/).every(w => (groupByCoat.get(c.i)?.title.toLowerCase().includes(w) ||
+      (groupByCoat.get(c.i)?.ids || [c.i]).some(id => coats[id].searchText.includes(w)))));
+  if (!F.order) {
+    const branchCounts = new Map();
+    for (const { b } of list) branchCounts.set(b, (branchCounts.get(b) || 0) + 1);
+    list.sort((a, b) => branchCounts.get(b.b) - branchCounts.get(a.b) || a.b.localeCompare(b.b));
+  } else list.sort((a, b) => {
     if (F.order === 'Oldest first') return a.sortYear - b.sortYear;
     if (F.order === 'Country A–Z') return a.countryName.localeCompare(b.countryName) || a.i - b.i;
     if (F.order === 'Branch A–Z') return a.b.localeCompare(b.b);
@@ -764,10 +757,15 @@ function results() {
   });
   $('#count').textContent = list.length + ' ' + (list.length === 1 ? 'entry' : 'entries');
   $('#results').innerHTML = list.length ? '<div class="grid">' + list.map(card).join('') + '</div>' :
-    '<div class="empty"><h3>' + (page === 3 && !saved.length ? 'Save a coat with the bookmark icon' : 'No matching coats') +
-    '</h3><button onclick="F={};catalog()">Clear filters</button><button onclick="setCountry(\'all\')">Browse all countries</button></div>';
-  const advanced = [F.price, F.r, F.service].filter(Boolean).length;
-  $('#more').textContent = 'More filters' + (advanced ? ' (' + advanced + ')' : '') + ' ' + (F.more ? '−' : '+');
+    '<div class="empty"><h3>No matching coats</h3><button onclick="F={};catalog()">Clear filters</button><button onclick="setCountry(\'all\')">Browse all countries</button></div>';
+  catalogHeadingObserver?.disconnect();
+  if (catalogHeadingObserver && list.length) {
+    const grid = $('#results .grid');
+    catalogHeadingObserver.observe(grid);
+    document.fonts.ready.then(() => {
+      if (grid.isConnected) adjustCatalogHeadingSpacing(grid);
+    });
+  }
 }
 
 function photo(j) {
@@ -781,18 +779,30 @@ function photo(j) {
     '<p>Reference photographs may show different surviving examples. Read the dating notes and the linked source.</p></div>';
 }
 
-function openCoat(i) {
+function variantLinks(c, group) {
+  if (!group) return '';
+  return '<h3>Variants</h3><ul>' + group.ids.map(id => {
+    const title = escapeHTML(coats[id].t);
+    return '<li>' + (id === c.i ? '<strong aria-current="true">' + title + '</strong>' :
+      '<a href="' + garmentHref(id) + '">' + title + '</a>') + '</li>';
+  }).join('') + '</ul>';
+}
+
+function openCoat(i, dedicated = false) {
   if (!Object.hasOwn(coats, i)) return;
   current = i;
   const c = coats[i];
+  const group = groupByCoat.get(i);
+  const title = isCatalogCoat(c) && group ? group.title : c.t;
   $('#inside').innerHTML = '<div class="detail"><div class="gallery" id="gallery"></div><article><div class="country-label">' + countryName(c) +
-    '</div><small>' + serviceText(c) + ' · ' + c.d + '</small><h2 id="coat-title">' + c.t + '</h2><p>' + c.r + ' &nbsp;·&nbsp; ' + c.m +
-    '</p><p><a href="' + garmentHref(c.i) + '">Permanent link to this garment</a></p><div class="actions" id="tools">' + actions(c) + '</div><h4>What to look for</h4><p>' + c.id + '</p><h4>Dating & variations</h4><p>' + c.tip +
+    '</div><small>' + serviceText(c) + ' · ' + c.d + '</small><h2 id="coat-title">' + title + '</h2>' + variantLinks(c, group) + '<p>' + c.r + ' &nbsp;·&nbsp; ' + c.m +
+    '</p>' + (dedicated ? '' : '<p><a href="' + garmentHref(c.i) + '">Permanent link to this garment</a></p>') +
+    (dedicated ? '' : '<div class="actions" id="tools"><button onclick="go(2)">Check fit</button></div>') +
+    '<h4>What to look for</h4><p>' + c.id + '</p><h4>Dating & variations</h4><p>' + c.tip +
     '</p><div class="fitbox"><h4>Reference fit · profile No. 01</h4>' + c.fit + '</div><h3>' + priceText(c) + '</h3><div class="sub">' +
     (c.p ? 'Estimated USD shopping range' + (c.limitedEvidence ? ' · Limited evidence' : '') : 'No USD buying range established') +
     ' · <a href="#' + country + '/sources" onclick="go(5);return false">Price notes</a></div>' +
     (c.marketNote ? '<p class="sub section">' + escapeHTML(c.marketNote) + '</p>' : '') +
-    coatSales(c) +
     '<div class="actions">' + listing(c) + listing(c, true) + '</div>' + sourceLinks(c) +
     '<p class="sub section">Search terms: ' + c.q + '</p></article></div>';
   if (!dlg.open) dlg.showModal();
@@ -887,20 +897,6 @@ function sourceLinks(c) {
     '</div><p class="sub">External searches and reference pages open in a new tab.</p></div></section>';
 }
 
-function compare() {
-  main.innerHTML = '<div class="bar"><h2>Compare coats</h2><button onclick="clearPair()">Clear pair</button></div>' +
-    '<p class="scope-note">Your comparison pair stays selected as you browse different countries.</p><div id="replace"></div><div class="comparegrid">' + [0, 1].map(k => {
-      const c = coats[pair[k]];
-      return c ? '<div class="compare"><div class="bar"><div><div class="country-label">' + countryName(c) + '</div><small>' + serviceText(c) +
-        '</small></div><button onclick="choose(' + c.i + ')" aria-label="Remove ' + escapeHTML(c.t) + '">✕</button></div><button class="pic" onclick="openCoat(' + c.i + ')">' +
-        img(c.pics[0], c.t) + '</button><h3>' + c.t + '</h3>' + c.d + ' · ' + c.r + '<p>' + c.m + '</p><b>' + priceText(c) +
-        '</b><h4>Identification</h4>' + c.id + '<h4>Dating</h4>' + c.tip + '<h4>Reference fit · profile No. 01</h4>' + c.fit +
-        '<div class="actions section"><button onclick="openCoat(' + c.i + ')">Photos & sources</button>' + listing(c) + '</div></div>' :
-        '<div class="compare empty"><h3>Choose a coat</h3><button onclick="setCountry(\'all\')">Browse all countries</button></div>';
-    }).join('') + '</div>';
-}
-
-// Each country has visual comparisons, using the same permanent coat IDs as favorites.
 const guidePairs = {
   uk: [
     ['Read the pattern label', 100, 101, '1940 pattern', '1951 pattern', 'Similar fronts can conceal different pattern labels. Compare the maker, manufacture date and later reuse marks.'],
@@ -953,7 +949,7 @@ function guide() {
         [a, x],
         [b, y]
       ].map(([id, label]) => '<div><button class="pic" onclick="openCoat(' + id + ')">' + img(coats[id].pics[0], label) + '</button><small>' + label + '</small></div>').join('') +
-      '</div><p>' + note + '</p><button class="bare" onclick="pair=[' + a + ',' + b + '];save(\'pair\',pair);go(4)">Compare these coats</button></div>').join('') + '</div>';
+      '</div><p>' + note + '</p></div>').join('') + '</div>';
 }
 
 function sources() {
@@ -966,7 +962,7 @@ function sources() {
     '<p>This is a curated selection of wool military outerwear from approximately 1935–1980, not an exhaustive uniform encyclopedia. Each new entry links to its museum, auction or dealer reference. Dealer dating and model names are identified as attributions where appropriate.</p>' +
     '<p>Country tabs group the issuing service, not necessarily the place a coat was manufactured. Wartime, West German and East German services are labelled separately. The Korea and Vietnam filters are period groupings; they do not establish combat use.</p>' +
     '<p>New entries show “Check listings” where a defensible USD buying range is unavailable. Any quoted market observation below is a single asking price or auction result in its stated currency, not a current offer or sale average. Shipping, premiums, tax and currency conversion can change the total. Budget limits exclude entries with no USD estimate; use “No USD estimate” to find those entries.</p>' +
-    '<p>Use Sold listings to research comparable size and condition. Check whether a listing is an original, reproduction, later pattern example or altered survivor. A weave name alone does not establish pure wool.</p>' +
+    '<p>Use Recently sold on eBay to research comparable size and condition. Check whether a listing is an original, reproduction, later pattern example or altered survivor. A weave name alone does not establish pure wool.</p>' +
     '<p><a href="#us/sources" onclick="country=\'us\';go(5);return false">Read the original U.S. sources and pricing notes</a></p></div>' +
     '<div class="two">' + list.map(c => '<div class="panel"><div class="country-label">' + countryName(c) + '</div><h3>' + c.t + '</h3>' + sourceLinks(c) +
       '<p class="sub section">' + escapeHTML(c.marketNote) + '</p><button onclick="openCoat(' + c.i + ')">Inspect coat</button></div>').join('') + '</div>';
@@ -1116,7 +1112,7 @@ function about() {
     </section>
     <section class="panel"><h2>How to use the guide</h2>
       <p>Browse by country or choose All countries to explore the whole collection. The timeline places entries in their approximate periods. Open a coat to examine its photographs, identification notes, and sources.</p>
-      <p>Select two coats to compare them side by side, or bookmark examples to revisit. The ID guide explains useful details such as labels, stamps, and period sizing. Follow More photos &amp; references to inspect examples on other websites.</p>
+      <p>The ID guide explains useful details such as labels, stamps, and period sizing. Follow More photos &amp; references to inspect examples on other websites.</p>
       <p>The fit notes use <b>Reference profile No. 01</b>, an anonymous case study. Its measurements illustrate how garments compare; they do not prescribe a size for every visitor. Compare an actual garment with a similar piece that fits you.</p>
       <div class="actions"><button onclick="setCountry('all')">Browse the collection</button><button onclick="go(1)">Open the ID guide</button><button onclick="go(2)">Fit reference</button></div>
     </section>
@@ -1129,28 +1125,40 @@ function about() {
   </article>`;
 }
 
-const routes = ['catalog', 'guide', 'fit', 'saved', 'compare', 'sources', 'timeline', 'about', 'sales'];
+const routes = ['catalog', 'guide', 'fit', null, null, 'sources', 'timeline', 'about', 'sales'];
 
 function go(n, reset = false, updateHistory = true, moveFocus = true) {
   if (!Number.isInteger(n) || !routes[n]) n = 0;
   dlg.close();
   delete main.dataset.garmentId;
   if (n === 8 && page !== 8 && updateHistory) country = 'all';
-  if (reset || (n !== page && [0, 3].includes(n))) F = {};
+  if (reset || (n !== page && n === 0)) F = {};
   page = n;
   main.classList.toggle('about-main', page === 7);
   document.body.classList.toggle('about-mode', page === 7);
+  document.body.classList.toggle('homepage-mode', page === 0);
   const path = pageHref(country, routes[n]);
   const destination = location.protocol === 'file:' ? '#' + country + '/' + routes[n] : path;
   if (updateHistory && location.pathname + location.hash !== path) history.pushState(null, '', destination);
   head();
-  [catalog, guide, fit, catalog, compare, sources, renderTimeline, about, salesArchive][page]();
-  document.title = page === 7 ? 'About · Military Wool' : names[page] + ' · ' + ([2, 3, 4].includes(page) ? 'All countries' : countries[country].name) + ' · Military Wool';
+  [catalog, guide, fit, null, null, sources, renderTimeline, about, salesArchive][page]();
+  document.title = page === 7 ? 'About · Military Wool' : names[page] + ' · ' + (page === 2 ? 'All countries' : countries[country].name) + ' · Military Wool';
   setPageMetadata(path, document.title, page === 7 ? 'Preserving the story of military wool clothing.' : names[page] + ' · ' + countries[country].name + '. ' + countries[country].note);
-  if (moveFocus) main.focus({
-    preventScroll: true
-  });
-  window.scrollTo(0, 0);
+  if (moveFocus) {
+    main.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  }
+}
+
+function backToCatalog(event) {
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ||
+      !document.referrer || history.length < 2) return;
+  const from = new URL(document.referrer);
+  if (from.origin !== siteBase.origin || !from.pathname.startsWith(siteBase.pathname)) return;
+  const path = from.pathname.slice(siteBase.pathname.length);
+  if (path !== '' && path !== 'index.html' && !/^pages\/[a-z]+-catalog\.html$/.test(path)) return;
+  event.preventDefault();
+  history.back();
 }
 
 function restoreRoute(moveFocus = true) {
@@ -1167,17 +1175,23 @@ function restoreRoute(moveFocus = true) {
   go(n < 0 ? 0 : n, false, false, moveFocus);
   if (garment && Object.hasOwn(coats, garment[1])) {
     const c = coats[garment[1]];
-    openCoat(c.i);
+    openCoat(c.i, true);
     dlg.close();
     main.dataset.garmentId = c.i;
-    main.innerHTML = $('#inside').innerHTML;
+    const catalogHref = location.protocol === 'file:' ? 'pages/' + c.country + '-catalog.html' :
+      pageHref(c.country, 'catalog');
+    main.innerHTML = '<p class="garment-back"><a href="' + catalogHref +
+      '" onclick="backToCatalog(event)"><span aria-hidden="true">←</span> Back to catalog</a></p>' +
+      $('#inside').innerHTML;
     $('#inside').innerHTML = '';
+    document.body.classList.remove('homepage-mode');
     $('.hero').hidden = true;
-    setPageMetadata(garmentHref(c.i), c.t + ' · Military Wool', c.id);
+    setPageMetadata(garmentHref(c.i), main.querySelector('#coat-title').textContent + ' · Military Wool', c.id);
   } else if (!location.hash && (!filename || filename === 'index')) {
     setPageMetadata(new URL('.', siteBase).pathname, document.title, countries.us.note);
   }
 }
 window.addEventListener('hashchange', () => restoreRoute());
 window.addEventListener('popstate', () => restoreRoute());
+$('.homepage-soldier img').addEventListener('load', playHomepageHeroOnce);
 restoreRoute(false);

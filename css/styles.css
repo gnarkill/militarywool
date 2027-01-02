@@ -300,6 +300,10 @@ select {
   gap: 22px
 }
 
+#results .grid h3 {
+  text-transform: capitalize
+}
+
 .card {
   background: #fffefa;
   border: 1px solid var(--line);
@@ -314,6 +318,200 @@ select {
 .card:hover {
   box-shadow: 0 6px 16px #1b271412;
   transform: translateY(-2px)
+}
+
+@font-face {
+  font-family: "Cal Sans";
+  src: url("fonts/CalSans-Variable.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap
+}
+
+/* Sizes are cqw so the card keeps the 327px-wide Figma proportions: 1 unit = 1/3.27 cqw. */
+.design-card {
+  container-type: inline-size;
+  align-self: end
+}
+
+.design-card-link {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(573 / 3.27 * 1cqw);
+  position: relative;
+  isolation: isolate;
+  color: #000;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  letter-spacing: .27px;
+  text-decoration: none
+}
+
+.design-card-link:hover {
+  color: #000
+}
+
+/* The white panel starts below the collar so the coat breaks over its top edge. */
+.design-card-link::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: calc(96 / 3.27 * 1cqw) 0 0;
+  background: #fff;
+  border: 1px solid #d9d9d9;
+  border-radius: 9px
+}
+
+.design-card-art {
+  position: relative;
+  flex-shrink: 0;
+  height: calc(428 / 3.27 * 1cqw)
+}
+
+.design-card-art img {
+  position: absolute;
+  left: calc(var(--x) / 3.27 * 1cqw);
+  top: calc(var(--y) / 3.27 * 1cqw);
+  width: calc(var(--w) / 3.27 * 1cqw);
+  height: calc(var(--h) / 3.27 * 1cqw);
+  object-fit: contain
+}
+
+.design-card h3 {
+  font-variation-settings: "opsz" 48;
+  margin: 0;
+  font: 600 9.48cqw/1.29 "Cal Sans", sans-serif;
+  letter-spacing: .27px;
+  padding-inline: 3cqw;
+  overflow-wrap: anywhere;
+  text-align: center
+}
+
+.design-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: 5.8cqw;
+  min-height: calc(41 / 3.27 * 1cqw);
+  margin-top: .3cqw;
+  font-size: max(11px, 4.89cqw);
+  font-weight: 300;
+  line-height: 1.22
+}
+
+.design-card-footer {
+  display: flex;
+  align-items: center;
+  height: calc(56 / 3.27 * 1cqw);
+  margin: auto 1px 1px;
+  flex-shrink: 0;
+  border-top: 1px solid #d9d9d9;
+  padding: 0 4cqw 0 2.45cqw;
+  font-size: max(11px, 6.42cqw)
+}
+
+.design-card-footer img {
+  width: 11.31cqw;
+  height: auto;
+  margin-right: 2.14cqw
+}
+
+.card-explore {
+  margin-inline-start: auto;
+  color: #62666a;
+  font: 400 16px/1.2 "Helvetica Neue", Helvetica, Arial, sans-serif;
+  white-space: nowrap
+}
+
+.design-card .card-explore {
+  color: inherit;
+  font-size: max(11px, 4.89cqw)
+}
+
+.design-card-link:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+  border-radius: 9px
+}
+
+.design-card-link:is(:hover, :focus-visible) .design-card-art img {
+  filter: drop-shadow(0 7px 6px #29241a3d)
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .design-card-art img {
+    transition: transform 160ms ease-out, filter 160ms ease-out
+  }
+
+  .design-card-link:is(:hover, :focus-visible) .design-card-art img {
+    transform: translateY(-5px)
+  }
+
+}
+
+:is(.design-card-army, .design-card-us) .design-card-art {
+  height: calc(426 / 3.27 * 1cqw)
+}
+
+:is(.design-card-army, .design-card-us) h3 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-size: calc(31 / 3.27 * 1cqw);
+  line-height: calc(30 / 3.27 * 1cqw);
+  min-height: calc(60 / 3.27 * 1cqw);
+  align-content: center
+}
+
+:is(.design-card-army, .design-card-us) .design-card-meta {
+  min-height: calc(50 / 3.27 * 1cqw)
+}
+
+:is(.design-card-army, .design-card-us) .design-card-link {
+  height: calc(571 / 3.27 * 1cqw + .3cqw + 1px)
+}
+
+:is(.design-card-army, .design-card-us) .design-card-copy {
+  flex: 1;
+  min-height: 0
+}
+
+.design-card-marine-officer h3,
+.design-card-officers-greatcoat h3 {
+  line-height: calc(31 / 3.27 * 1cqw);
+  min-height: calc(70 / 3.27 * 1cqw)
+}
+
+.design-card-marine-officer .design-card-meta,
+.design-card-officers-greatcoat .design-card-meta {
+  min-height: calc(40 / 3.27 * 1cqw)
+}
+
+.design-card h3.wraps {
+  line-height: calc(27 / 3.27 * 1cqw)
+}
+
+.design-card-marine-officer h3 {
+  text-wrap: balance
+}
+
+.design-card h3.wraps + .design-card-meta {
+  margin-top: calc(.3cqw + 4 / 3.27 * 1cqw)
+}
+
+:is(.design-card-army, .design-card-us) .design-card-footer {
+  height: calc(35 / 3.27 * 1cqw);
+  padding-inline: calc(8 / 3.27 * 1cqw) calc(7 / 3.27 * 1cqw);
+  font-size: calc(16 / 3.27 * 1cqw)
+}
+
+.garment-back {
+  margin: 0;
+  padding-bottom: 14px
+}
+
+.garment-back a {
+  text-decoration: none
 }
 
 .pic,
@@ -336,8 +534,7 @@ select {
 
 .pic img,
 .big img,
-.plate img,
-.compare img {
+.plate img {
   height: 100%;
   width: 100%;
   object-fit: contain;
@@ -350,23 +547,6 @@ select {
 
 .pic:hover img {
   transform: scale(1.035)
-}
-
-.bookmark {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  background: #fffef9ed;
-  border: 1px solid #deded4;
-  border-radius: 50%;
-  width: 34px;
-  height: 34px;
-  justify-content: center;
-  padding: 0
-}
-
-.saved svg {
-  fill: var(--olive)
 }
 
 .cardbody {
@@ -403,19 +583,6 @@ h3 {
   justify-content: space-between
 }
 
-.cardfoot b {
-  font-size: 16px
-}
-
-.cardfoot button {
-  font-size: 14px;
-  gap: 6px
-}
-
-.checked {
-  color: var(--red)
-}
-
 footer {
   padding: 20px 0 40px;
   border-top: 1px solid var(--line)
@@ -431,8 +598,7 @@ footer {
 }
 
 .panel,
-.plate,
-.compare {
+.plate {
   padding: 24px;
   border-radius: 9px;
   border: 1px solid var(--line);
@@ -457,22 +623,14 @@ article p+p {
   gap: 20px
 }
 
-.plate img,
-.compare img {
+.plate img {
   height: 210px
-}
-
-.compare {
-  min-width: 0;
-  margin: 0;
-  padding: 18px
 }
 
 .comparegrid {
   margin-top: 22px
 }
 
-.compare h4,
 article h4 {
   margin: 18px 0 5px;
   color: var(--red);
@@ -649,35 +807,6 @@ article .actions {
   fill: #8a4029
 }
 
-.tray {
-  position: fixed;
-  bottom: 12px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 5;
-  box-shadow: 0 3px 12px #0002;
-  background: #243627;
-  padding: 8px;
-  border-radius: 10px;
-  color: white;
-  white-space: nowrap
-}
-
-.tray button {
-  color: inherit;
-  background: none;
-  border: 0
-}
-
-.tray .primary {
-  background: #faf9f5;
-  color: #23352b
-}
-
-.tray[hidden] {
-  display: none
-}
-
 summary {
   font-weight: 600
 }
@@ -807,6 +936,14 @@ textarea {
   }
 }
 
+@media (max-width: 640px) {
+  #results .grid {
+    grid-template-columns: minmax(0, 327px);
+    justify-content: center;
+    row-gap: 22px
+  }
+}
+
 @media(max-width:560px) {
   .cardbody {
     padding: 11px
@@ -815,17 +952,6 @@ textarea {
   .pic {
     height: 186px;
     padding: 16px 0
-  }
-
-  .bookmark {
-    top: 5px;
-    right: 5px;
-    width: 29px;
-    height: 29px
-  }
-
-  .bookmark svg {
-    width: 16px
   }
 
   .cardbody h3 {
@@ -844,18 +970,6 @@ textarea {
     flex-wrap: wrap;
     margin: 0 10px;
     gap: 5px
-  }
-
-  .cardfoot button {
-    font-size: 13px
-  }
-
-  .cardfoot svg {
-    width: 16px
-  }
-
-  .cardfoot b {
-    font-size: 14px
   }
 
   .inner p {
@@ -902,25 +1016,6 @@ textarea {
 
   .comparegrid {
     gap: 7px
-  }
-
-  .compare {
-    padding: 9px;
-    font-size: 14px;
-    overflow-wrap: anywhere
-  }
-
-  .compare h3 {
-    font-size: 20px
-  }
-
-  .compare img {
-    height: 145px
-  }
-
-  .compare button,
-  .compare .btn {
-    padding: 7px
   }
 
   .measure {
@@ -972,14 +1067,6 @@ textarea {
 
   nav svg {
     display: none
-  }
-
-  .compare .actions {
-    display: block
-  }
-
-  .compare .actions>* {
-    margin: 4px 0
   }
 
   .compare small {
@@ -1064,15 +1151,386 @@ header { justify-content: space-between; }
 .service-label { font-size:12px; color:#686b60; margin-top:8px; }
 .scope-note { color:#686b60; font-size:14px; margin:0 0 24px; }
 .source-links { margin-top:24px; overflow-wrap:anywhere; }
-.cardfoot b { font-size:16px; }
 .comparegrid > * { min-width:0; }
 [hidden] { display:none !important; }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0
+}
+
+.homepage-title-art,
+.homepage-soldier {
+  display: none
+}
+
+body.homepage-mode {
+  background: #f9f9f9
+}
+
+body:is(.homepage-mode, .about-mode, .reference-hero-mode) header,
+body:is(.homepage-mode, .about-mode, .reference-hero-mode) #section-nav,
+body.homepage-mode main,
+body.homepage-mode footer,
+body.reference-hero-mode #country-nav,
+body.homepage-mode #country-nav {
+  width: min(calc(100% - 48px), 1380px)
+}
+
+body:is(.homepage-mode, .about-mode, .reference-hero-mode) header {
+  position: absolute;
+  z-index: 4;
+  top: 18px;
+  left: 50%;
+  height: 49px;
+  margin: 0;
+  transform: translateX(-50%);
+  color: #fff
+}
+
+body:is(.homepage-mode, .about-mode, .reference-hero-mode) .brand {
+  color: #fff;
+  font-size: 27px;
+  line-height: 1
+}
+
+.brand-name {
+  display: inline-block
+}
+
+body:is(.homepage-mode, .about-mode, .reference-hero-mode) .brand-name {
+  transform: translateY(5px)
+}
+
+body:is(.homepage-mode, .about-mode, .reference-hero-mode) .brand:hover,
+body:is(.homepage-mode, .about-mode, .reference-hero-mode) #section-nav a:hover {
+  color: #fff
+}
+
+body:is(.homepage-mode, .about-mode, .reference-hero-mode) .brand .brand-logo {
+  width: 55px;
+  height: 49px
+}
+
+body:is(.homepage-mode, .about-mode, .reference-hero-mode) #section-nav {
+  position: absolute;
+  z-index: 4;
+  top: 76px;
+  left: 50%;
+  height: 38px;
+  margin: 0;
+  padding: 0;
+  transform: translateX(-50%);
+  justify-content: flex-start;
+  gap: 26px;
+  overflow-x: auto;
+  color: #fff
+}
+
+body:is(.homepage-mode, .about-mode, .reference-hero-mode) #section-nav .section-link {
+  height: 100%;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  background: transparent;
+  font-size: 14px;
+  font-weight: 500;
+  text-shadow: 0 1px 3px #0005
+}
+
+body:is(.homepage-mode, .about-mode, .reference-hero-mode) #section-nav .section-link[aria-current="page"] {
+  position: relative
+}
+
+body:is(.homepage-mode, .about-mode, .reference-hero-mode) #section-nav .section-link[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 5px;
+  border-bottom: 2px solid #fff
+}
+
+body:is(.homepage-mode, .reference-hero-mode) .hero {
+  aspect-ratio: 1920 / 728;
+  min-height: 0;
+  color: #fff;
+  background: #bac9d1
+}
+
+body:is(.homepage-mode, .reference-hero-mode) .hero:after {
+  inset: 0;
+  background: var(--hero-image) center top / 100% 100% no-repeat;
+  opacity: 1
+}
+
+body:is(.homepage-mode, .reference-hero-mode) .hero .inner {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  padding: 0
+}
+
+body:is(.homepage-mode, .about-mode, .reference-hero-mode) .hero .eyebrow,
+body:is(.homepage-mode, .about-mode, .reference-hero-mode) .hero h1,
+body:is(.homepage-mode, .about-mode, .reference-hero-mode) .hero .inner p {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap
+}
+
+body:is(.homepage-mode, .about-mode, .reference-hero-mode) .homepage-title-art {
+  display: block;
+  position: absolute;
+  top: 29.8%;
+  left: calc((100% - min(calc(100% - 48px), 1380px)) / 2 + 6px);
+  width: min(42.3%, 812px);
+  height: 21%
+}
+
+body:is(.homepage-mode, .about-mode, .reference-hero-mode) .homepage-title-art img {
+  position: absolute;
+  display: block;
+  max-width: none;
+  height: auto
+}
+
+body:is(.homepage-mode, .about-mode, .reference-hero-mode) .homepage-title-history {
+  top: 3.5%;
+  left: 0;
+  width: 56.2%
+}
+
+body:is(.homepage-mode, .about-mode, .reference-hero-mode) .homepage-title-subtitle {
+  top: 77%;
+  left: .25%;
+  width: 84%
+}
+
+body:is(.homepage-mode, .about-mode, .reference-hero-mode) .homepage-title-uniform {
+  top: 0;
+  left: 61%;
+  width: 38%
+}
+
+body:is(.homepage-mode, .reference-hero-mode) .homepage-soldier {
+  display: block;
+  position: absolute;
+  z-index: 2;
+  top: 17.6%;
+  right: 0;
+  width: 21%;
+  height: 72.7%;
+  object-fit: contain;
+  transform: rotate(-3.42deg);
+  transform-origin: center
+}
+
+.homepage-soldier > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  body.homepage-mode .homepage-soldier.motion-ready {
+    animation: hero-settle-in 700ms cubic-bezier(.2, .7, .3, 1) both
+  }
+
+  body.homepage-mode .homepage-soldier.motion-ready::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    mask: url("../images/homepage-design/winter-soldier.png") center / contain no-repeat;
+    background: linear-gradient(115deg, transparent 42%, #f3deb552 50%, transparent 58%) 100% 0 / 280% 100%;
+    mix-blend-mode: screen;
+    animation: hero-deck-light 1500ms ease-in-out 700ms both
+  }
+
+  @keyframes hero-settle-in {
+    from { translate: 0 8px }
+    to { translate: 0 0 }
+  }
+
+  @keyframes hero-deck-light {
+    from { background-position: 100% 0; opacity: 0 }
+    25%, 70% { opacity: .72 }
+    to { background-position: 0 0; opacity: 0 }
+  }
+}
+
+body:is(.homepage-mode, .reference-hero-mode) .country-bar {
+  background: #fff
+}
+
+body.reference-hero-mode #country-nav,
+body.homepage-mode #country-nav {
+  height: auto;
+  min-height: 62px;
+  padding: 12px 0;
+  gap: 8px;
+  flex-wrap: wrap;
+  overflow: visible
+}
+
+body.reference-hero-mode #country-nav a,
+body.homepage-mode #country-nav a {
+  flex-shrink: 0;
+  color: #172c3b;
+  font-size: 14px;
+  line-height: 20px
+}
+
+body.reference-hero-mode #country-nav a.active,
+body.homepage-mode #country-nav a.active {
+  color: #fff;
+  background: #172c3b
+}
+
+body.homepage-mode main {
+  padding: 50px 0 55px
+}
+
+body.homepage-mode .catalog-intro h2 {
+  padding-bottom: 8px;
+  color: #000;
+  font: 600 42px/1.1 "Cal Sans", sans-serif;
+  font-optical-sizing: none;
+  font-variation-settings: "opsz" 14, "wght" 600;
+  letter-spacing: -.15px
+}
+
+body.homepage-mode .catalog-intro p {
+  max-width: 680px;
+  margin-top: 0;
+  color: #000;
+  font: 400 16px/21.3px "Helvetica Neue", Helvetica, Arial, sans-serif;
+  letter-spacing: -.15px
+}
+
+body.homepage-mode .filters {
+  margin: 36px 0 0;
+  gap: 10px
+}
+
+body.homepage-mode .filters select,
+body.homepage-mode .filters button {
+  height: 44px
+}
+
+body.homepage-mode #results {
+  margin-top: 24px
+}
+
+body.homepage-mode #results .grid {
+  max-width: 1310px
+}
+
+body.homepage-mode footer {
+  position: relative;
+  padding: 20px 0 40px;
+  background: #fff;
+  color: #646a60;
+  box-shadow: 0 0 0 100vmax #fff;
+  clip-path: inset(0 -100vmax)
+}
+
+body.homepage-mode footer a {
+  color: #354836;
+  text-decoration: underline
+}
+
+body.homepage-mode footer p {
+  line-height: 21.3px
+}
+
 @media(max-width:640px) {
  #country-nav { width:94%; gap:3px; }
  #country-nav a { padding:8px; }
  #section-nav { gap:12px; justify-content:space-between; }
  #section-nav :is(button, .section-link) { font-size:13px; }
  .hero h1 { font-size:38px; }
+ body.reference-hero-mode #country-nav,
+ body.homepage-mode #country-nav {
+   height: 62px;
+   min-height: 62px;
+   flex-wrap: nowrap;
+   overflow-x: auto;
+   overflow-y: hidden;
+   scrollbar-width: none
+ }
+ body.reference-hero-mode #country-nav::-webkit-scrollbar,
+ body.homepage-mode #country-nav::-webkit-scrollbar {
+   display: none
+ }
+ body:is(.homepage-mode, .about-mode, .reference-hero-mode) header,
+ body:is(.homepage-mode, .about-mode, .reference-hero-mode) #section-nav,
+ body.homepage-mode main,
+ body.homepage-mode footer,
+ body.reference-hero-mode #country-nav,
+ body.homepage-mode #country-nav {
+   width: calc(100% - 32px)
+ }
+ body:is(.homepage-mode, .about-mode, .reference-hero-mode) header {
+   top: 12px;
+   height: 38px
+ }
+ body:is(.homepage-mode, .about-mode, .reference-hero-mode) .brand {
+   font-size: 21px
+ }
+ body:is(.homepage-mode, .about-mode, .reference-hero-mode) .brand .brand-logo {
+   width: 39px;
+   height: 35px
+ }
+ body:is(.homepage-mode, .about-mode, .reference-hero-mode) #section-nav {
+   top: 59px;
+   height: 34px
+ }
+ body:is(.homepage-mode, .about-mode, .reference-hero-mode) #section-nav .section-link {
+   font-size: 12px
+ }
+ body:is(.homepage-mode, .reference-hero-mode) .hero {
+   aspect-ratio: 5 / 4
+ }
+ body:is(.homepage-mode, .about-mode, .reference-hero-mode) .homepage-title-art {
+   top: 33%;
+   left: 6%;
+   width: 66%;
+   height: 25%
+ }
+ body:is(.homepage-mode, .about-mode, .reference-hero-mode) .homepage-title-subtitle {
+   top: 52%
+ }
+ body:is(.homepage-mode, .reference-hero-mode) .homepage-soldier {
+   top: 29%;
+   right: -8%;
+   width: 36%;
+   height: 69%
+ }
+ body.homepage-mode main {
+   padding-top: 32px
+ }
+ body.homepage-mode .catalog-intro h2 {
+   font-size: 32px
+ }
+ body.homepage-mode .filters {
+   display: grid;
+   grid-template-columns: repeat(2, minmax(0, 1fr))
+ }
+ body.homepage-mode .filters button {
+   width: max-content
+ }
 }
 
 .timeline-note { max-width:900px; margin:0 0 28px; color:#686b60; font-size:13px; }
@@ -1145,7 +1603,6 @@ header { justify-content: space-between; }
 .sale-meta { display: flex; flex-wrap: wrap; gap: 8px 14px; color: #62665b; font-size: 12px; }
 .sale-realized b { font-size: 17px; color: #354836; }
 .sale-coat { color: #62665b; }
-.sale-summary { border-left: 3px solid #72896b; padding-left: 12px; }
 .archive-sales { margin-top: 22px; }
 @media (max-width: 480px) {
  .sale-card { grid-template-columns: 90px minmax(0, 1fr); }
@@ -1350,57 +1807,6 @@ main.about-main { padding-top: 0; }
 html:has(body.about-mode) {
   overflow-x: clip;
 }
-body.about-mode header {
-  position: absolute;
-  z-index: 3;
-  top: 18px;
-  left: 50%;
-  width: min(71%, 1200px);
-  height: 48px;
-  margin: 0;
-  transform: translateX(-50%);
-  color: #fff;
-}
-body.about-mode .brand {
-  color: #fff;
-  font-size: 25px;
-}
-body.about-mode .brand:hover,
-body.about-mode #section-nav :is(button, .section-link):hover {
-  color: #fff;
-}
-body.about-mode .brand .brand-logo {
-  width: 36px;
-  height: 36px;
-}
-body.about-mode #comp {
-  display: none;
-}
-body.about-mode #section-nav {
-  position: absolute;
-  z-index: 3;
-  top: 76px;
-  left: 50%;
-  width: min(71%, 1200px);
-  height: 38px;
-  margin: 0;
-  padding: 0;
-  transform: translateX(-50%);
-  gap: 26px;
-  overflow-x: auto;
-  color: #fff;
-}
-body.about-mode #section-nav :is(button, .section-link) {
-  flex: 0 0 auto;
-  height: 100%;
-  padding: 0;
-  border: 0;
-  color: inherit;
-  background: transparent;
-  font-size: 14px;
-  font-weight: 500;
-  text-shadow: 0 1px 3px #0005;
-}
 .hero.about-hero {
   aspect-ratio: 2030 / 768;
   min-height: 0;
@@ -1412,63 +1818,21 @@ body.about-mode #section-nav :is(button, .section-link) {
   background: var(--hero-image) center top / 100% 100% no-repeat;
   opacity: 1;
 }
+/* Match the homepage title coordinates independently of the About photo height. */
 .hero.about-hero .inner {
   position: absolute;
-  top: 28.5%;
-  left: 50%;
-  width: min(71%, 1200px);
+  inset: 0 0 auto;
+  width: 100%;
   min-height: 0;
   margin: 0;
   padding: 0;
-  transform: translateX(-50%);
+  aspect-ratio: 1920 / 728
 }
-.hero.about-hero .eyebrow,
-.hero.about-hero h1,
-.hero.about-hero .inner p {
-  position: absolute;
-  display: block;
-  width: 1px;
-  height: 1px;
-  margin: 0;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-}
-.hero .about-hero-title {
-  display: none;
-}
-.hero.about-hero .about-hero-title {
-  display: block;
-  width: min(570px, 40vw);
-  height: auto;
-  margin-left: 12px;
-}
+
 body.about-mode main.about-main .about-feature {
   padding-top: 0;
 }
 @media (max-width: 640px) {
-  body.about-mode header,
-  body.about-mode #section-nav {
-    width: 90%;
-  }
-  body.about-mode header {
-    top: 12px;
-  }
-  body.about-mode .brand {
-    font-size: 21px;
-  }
-  body.about-mode .brand .brand-logo {
-    width: 32px;
-    height: 32px;
-  }
-  body.about-mode #section-nav {
-    top: 62px;
-    height: 34px;
-    gap: 14px;
-  }
-  body.about-mode #section-nav :is(button, .section-link) {
-    font-size: 12px;
-  }
   .hero.about-hero {
     min-height: 0;
     aspect-ratio: 768 / 1470;
@@ -1477,14 +1841,7 @@ body.about-mode main.about-main .about-feature {
     background: url("../images/about-hero-mobile.png?v=3") center top / 100% 100% no-repeat;
   }
   .hero.about-hero .inner {
-    top: max(105px, 13%);
-    left: 7.6%;
-    width: 84%;
-    transform: none;
-  }
-  .hero.about-hero .about-hero-title {
-    width: 100%;
-    margin-left: 0;
+    aspect-ratio: 5 / 4
   }
   body.about-mode main.about-main .about-feature {
     padding-top: 6px;
