@@ -508,7 +508,7 @@ function head() {
     return '<a href="' + pageHref(code, [0, 1, 5, 6, 8].includes(page) ? routes[page] : 'catalog') + '" ' + (country === code ? 'aria-current="page" class="active"' : '') +
       ' onclick="setCountry(\'' + code + '\',true);return false">' + c.name + '<span>' + count + '</span></a>';
   }).join('');
-  $('#section-nav').innerHTML = [0, 1, 2].map(i => {
+  $('#section-nav').innerHTML = [0, 1, 2, 7].map(i => {
     const targetCountry = i === 1 ? 'us' : country;
     const action = i === 1 ? "country='us';go(1)" : 'go(' + i + ')';
     return '<a href="' + pageHref(targetCountry, routes[i]) + '" class="section-link ' + (page === i ? 'active' : '') + '" ' + (page === i ? 'aria-current="page"' : '') + ' onclick="' + action + ';return false">' +

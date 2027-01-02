@@ -94,7 +94,9 @@ test('legacy routes, static route hydration, history, catalog filters and garmen
 test('homepage uses the linked Figma shell and its compact filters', () => {
   const app = render('/pages/us-catalog.html');
   assert.ok(app.document.body.classList.contains('homepage-mode'));
-  assert.equal(app.document.querySelectorAll('#section-nav a').length, 3);
+  const navigation = [...app.document.querySelectorAll('#section-nav a')];
+  assert.deepEqual(navigation.map(link => link.textContent), ['Catalog', 'ID guide', 'Fit reference', 'About']);
+  assert.equal(navigation.at(-1).getAttribute('href'), '/pages/about.html');
   assert.equal(app.document.querySelectorAll('.filters select').length, 4);
   assert.equal(app.document.querySelector('[aria-label="All countries"] option[selected]').textContent, 'United States');
   assert.equal(app.document.querySelector('.search, #more'), null);
