@@ -80,6 +80,7 @@ test('legacy routes, static route hydration, history, catalog filters and garmen
   assert.match(app.document.querySelector('#count').textContent, /^0 /);
   const garment = render('/pages/garment-0.html');
   assert.equal(garment.document.querySelector('.garment-back a').getAttribute('href'), '/pages/us-catalog.html');
+  assert.equal(garment.document.querySelector('.brand-logo').getAttribute('src'), 'images/militarywool-logo.svg');
   garment.run('photo(1)');
   assert.equal(garment.document.querySelector('.hero').hidden, true);
   assert.equal(garment.document.querySelector('main #tools'), null);
@@ -87,6 +88,7 @@ test('legacy routes, static route hydration, history, catalog filters and garmen
   assert.ok(garment.document.querySelector('main #gallery img'));
   garment.run('go(0)');
   assert.ok(garment.document.querySelector('#results'));
+  assert.equal(garment.document.querySelector('.brand-logo').getAttribute('src'), 'images/homepage-design/brand-mark.svg');
   const legacy = render('/#test');
   assert.equal(legacy.run('page'), 7);
 });

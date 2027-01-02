@@ -1185,6 +1185,7 @@ function restoreRoute(moveFocus = true) {
       $('#inside').innerHTML;
     $('#inside').innerHTML = '';
     document.body.classList.remove('homepage-mode');
+    $('.brand-logo').src = 'images/militarywool-logo.svg';
     $('.hero').hidden = true;
     setPageMetadata(garmentHref(c.i), main.querySelector('#coat-title').textContent + ' · Military Wool', c.id);
   } else if (!location.hash && (!filename || filename === 'index')) {
