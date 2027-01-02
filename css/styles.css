@@ -1506,11 +1506,13 @@ body.homepage-mode footer p {
  body:is(.homepage-mode, .about-mode, .reference-hero-mode) .homepage-title-art {
    top: 33%;
    left: 6%;
-   width: 66%;
-   height: 25%
+   width: 88%;
+   height: auto;
+   aspect-ratio: 5 / 1
  }
  body:is(.homepage-mode, .about-mode, .reference-hero-mode) .homepage-title-subtitle {
-   top: 52%
+   top: 80%;
+   width: 94%
  }
  body:is(.homepage-mode, .reference-hero-mode) .homepage-soldier {
    top: 29%;
